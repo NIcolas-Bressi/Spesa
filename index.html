@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La spesa di mamma</title>
+<meta name="claude:search" content="Lista della spesa in italiano con il prezzo di ogni prodotto. Si spuntano i prodotti presi, si chiude la spesa e si vede nello storico quanto resta da rimborsare. I dati restano nel browser del telefono.">
+<meta name="theme-color" content="#14532d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Spesa">
+<style>
+/* Layout: barra totale in alto, contenuto che scorre, azione e schede in basso (uso col pollice) */
+:root{
+  color-scheme:light;
+  --paper:#f2f5f1; --card:#fff; --ink:#122019; --muted:#4f5f56; --line:#d3ddd6;
+  --green:#166534; --green-dark:#14532d; --green-soft:#e2f0e6;
+  --warn:#7a4a00; --warn-bg:#fff1cc; --danger:#a11d1d;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--paper);color:var(--ink);font:18px/1.4 var(--font);-webkit-text-size-adjust:100%}
+main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+section{max-width:560px;margin:0 auto;padding:14px 14px 24px}
+h2{font-size:20px;margin:22px 2px 10px}
+h3{font-size:23px;margin:0 0 12px;overflow-wrap:anywhere;outline:none}
+p{margin:8px 0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+label{display:block;font-size:16px;font-weight:600;color:var(--muted);margin-bottom:4px}
+input{width:100%;min-height:56px;padding:10px 14px;font-size:21px;background:#fff;border:2px solid #9fb0a5;border-radius:12px}
+.btn{min-height:56px;padding:10px 18px;border-radius:12px;border:2px solid var(--green);background:#fff;color:var(--green-dark);font-weight:700;font-size:19px}
+.btn.primary{background:var(--green);color:#fff}
+.btn.danger{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn.wide{width:100%;margin-top:10px}
+.btn.textlink{border:0;background:none;color:var(--danger);text-decoration:underline;width:100%;margin-top:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.error{color:var(--danger);font-weight:600}
+.warn{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 12px;font-weight:600;overflow-wrap:anywhere}
+.banner{margin:0;border-radius:0}
+.empty{text-align:center;color:var(--muted);padding:28px 12px}
+.hint{text-align:center;color:var(--muted);font-size:15px}
+
+.top{background:var(--green-dark);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px}
+.top-inner{max-width:528px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px}
+.top-label{display:block;font-weight:700;font-size:19px}
+.top-sub{display:block;font-size:15px;opacity:.85}
+.top-total{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums}
+.top-pending{width:100%;font-size:15px;opacity:.9}
+
+.add-row{display:flex;gap:10px;align-items:flex-end;margin-top:10px}
+.add-row>div{flex:1;min-width:0}
+.items{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.item{display:flex;align-items:stretch;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px}
+.item.done{background:var(--green-soft);border-color:#b8d8c2}
+.check{flex:1;min-width:0;display:flex;align-items:center;gap:12px;background:none;border:0;text-align:left;padding:6px;min-height:60px;font-size:21px}
+.box{flex:none;width:36px;height:36px;border-radius:10px;border:3px solid var(--green);background:#fff;display:grid;place-items:center;color:transparent;font-weight:800;font-size:24px}
+.done .box{background:var(--green);color:#fff}
+.name{overflow-wrap:anywhere}
+.done .name{text-decoration:line-through;text-decoration-thickness:2px;color:var(--muted)}
+.price{flex:none;min-width:108px;padding:0 10px;border-radius:12px;border:2px solid var(--green);background:#fff;font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}
+.price.missing{border:2px dashed #a86a00;color:var(--warn);background:#fffaf0}
+
+.summary{text-align:center}
+.summary .lbl{display:block;font-weight:700;color:var(--muted)}
+.summary output{display:block;font-size:46px;font-weight:800;color:var(--green-dark);font-variant-numeric:tabular-nums}
+.trip{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
+.trip summary{-webkit-tap-highlight-color:transparent;list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:12px;padding:14px;min-height:76px;align-items:center}
+.trip summary::-webkit-details-marker{display:none}
+.trip .where{display:block;min-width:0;overflow-wrap:anywhere}
+.trip .date{display:block;font-weight:700}
+.trip .store{display:block;color:var(--muted);font-size:16px}
+.trip .right{text-align:right;flex:none}
+.trip .total{display:block;font-weight:800;font-size:22px;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;font-size:14px;font-weight:700;border-radius:99px;padding:1px 10px;background:var(--warn-bg);color:var(--warn)}
+.badge.paid{background:var(--green-soft);color:var(--green-dark)}
+.detail{border-top:2px dashed var(--line);padding:6px 14px 14px}
+.detail ul{list-style:none;margin:0;padding:0}
+.detail li{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid var(--line)}
+.detail li span:first-child{min-width:0;overflow-wrap:anywhere}
+.detail li span:last-child{flex:none;font-variant-numeric:tabular-nums}
+.btn.wa{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;background:#25d366;border-color:#25d366;color:#052e18}
+.backup{margin-top:30px;text-align:center;color:var(--muted);font-size:15px}
+.backup-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.backup .btn{min-height:48px;padding:6px 8px;font-size:16px}
+
+.dock{background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.close-wrap{padding:10px 14px;max-width:560px;margin:0 auto}
+.close-wrap .btn{width:100%;min-height:62px;font-size:21px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.tabs button{min-height:64px;border:0;border-top:5px solid transparent;background:#fff;color:var(--muted);font-weight:600;font-size:17px;padding:4px}
+.tabs button[aria-selected="true"]{border-top-color:var(--green);color:var(--green-dark);font-weight:800;background:var(--green-soft)}
+
+dialog{width:calc(100% - 24px);max-width:420px;max-height:calc(100% - 32px);overflow:auto;margin:calc(env(safe-area-inset-top) + 16px) auto auto;border:0;border-radius:18px;padding:20px;color:var(--ink);background:#fff}
+dialog::backdrop{background:rgba(8,20,13,.6)}
+.big{font-size:24px;font-weight:800}
+
+.toast{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 158px);max-width:536px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--ink);color:#fff;border-radius:14px;padding:10px 12px 10px 16px;z-index:5}
+.toast button{flex:none;min-height:48px;padding:0 16px;border:0;border-radius:10px;background:#fff;color:var(--ink);font-weight:800}
+</style>
+</head>
+<body>
+
+<header class="top" id="topbar">
+  <div class="top-inner">
+    <div><span class="top-label">Totale Carrello</span><span class="top-sub" id="cartCount"></span></div>
+    <output class="top-total" id="cartTotal" aria-live="polite">€ 0,00</output>
+    <div class="top-pending" id="cartPending" hidden></div>
+  </div>
+</header>
+<p class="warn banner" id="storageWarn" role="alert" hidden></p>
+
+<main id="main">
+  <section id="viewList" aria-label="Spesa in Corso">
+    <form class="card" id="addForm" autocomplete="off" novalidate>
+      <label for="newName">Nome prodotto</label>
+      <input id="newName" type="text" maxlength="60" enterkeyhint="done" placeholder="Es. Latte">
+      <div class="add-row">
+        <div>
+          <label for="newPrice">Prezzo € (facoltativo)</label>
+          <input id="newPrice" type="text" inputmode="decimal" maxlength="10" enterkeyhint="done" placeholder="0,00">
+        </div>
+        <button class="btn primary" type="submit">Aggiungi</button>
+      </div>
+      <p class="error" id="addError" role="alert" hidden></p>
+    </form>
+    <ul class="items" id="itemList"></ul>
+    <p class="empty" id="emptyList">La lista è vuota.<br>Scrivi il primo prodotto qui sopra.</p>
+    <p class="hint" id="listHint">Tocca il nome per spuntarlo. Tocca il prezzo per scriverlo o per togliere il prodotto.</p>
+  </section>
+
+  <section id="viewHistory" aria-label="Storico e Rimborsi" hidden>
+    <div class="card summary">
+      <span class="lbl">Totale da rimborsare</span>
+      <output id="dueTotal">€ 0,00</output>
+      <span id="dueCount"></span>
+      <button class="btn primary wide" id="markAll" type="button">Segna tutto come rimborsato</button>
+    </div>
+    <h2>Spese passate</h2>
+    <div id="tripList"></div>
+    <p class="empty" id="emptyTrips">Nessuna spesa salvata.<br>Quando ne chiudi una, la trovi qui.</p>
+    <div class="backup">
+      <p>I dati stanno solo su questo telefono. Prima di cambiarlo, esporta il backup e portalo sul nuovo.</p>
+      <div class="backup-row">
+        <button class="btn" id="exportBackup" type="button">Esporta Backup</button>
+        <button class="btn" id="importBackup" type="button">Importa Backup</button>
+      </div>
+      <input type="file" id="importFile" accept=".json,application/json,text/plain" hidden>
+    </div>
+  </section>
+</main>
+
+<footer class="dock">
+  <div class="close-wrap" id="closeWrap">
+    <button class="btn primary" id="closeBtn" type="button">Chiudi Spesa e Salva</button>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button type="button" role="tab" id="tabList" aria-controls="viewList" aria-selected="true">Spesa in Corso</button>
+    <button type="button" role="tab" id="tabHistory" aria-controls="viewHistory" aria-selected="false">Storico e Rimborsi</button>
+  </nav>
+</footer>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button type="button" id="toastUndo">Annulla</button></div>
+
+<dialog id="priceDlg" aria-labelledby="priceName">
+  <form id="priceForm" autocomplete="off" novalidate>
+    <h3 id="priceName"></h3>
+    <label for="priceInput">Prezzo in € (se sono più pezzi, scrivi il totale)</label>
+    <input id="priceInput" type="text" inputmode="decimal" maxlength="10" enterkeyhint="done" placeholder="0,00">
+    <p class="error" id="priceError" role="alert" hidden></p>
+    <button class="btn primary wide" type="submit">Salva prezzo</button>
+    <button class="btn wide" type="button" data-close>Annulla</button>
+    <button class="btn textlink" type="button" id="deleteItem">Togli dalla lista</button>
+  </form>
+</dialog>
+
+<dialog id="closeDlg" aria-labelledby="closeTitle">
+  <h3 id="closeTitle" tabindex="-1" autofocus>Chiudi la spesa</h3>
+  <p class="big" id="closeTotal"></p>
+  <p class="warn" id="closeWarn" hidden></p>
+  <label for="storeInput">Negozio (facoltativo)</label>
+  <input id="storeInput" type="text" maxlength="40" enterkeyhint="done" autocomplete="off">
+  <p id="closeLeft" hidden></p>
+  <button class="btn primary wide" id="saveKeep" type="button">Salva spesa</button>
+  <button class="btn wide" id="saveDrop" type="button">Salva ed elimina i non presi</button>
+  <button class="btn wide" type="button" data-close>Annulla</button>
+</dialog>
+
+<dialog id="askDlg" aria-labelledby="askTitle">
+  <h3 id="askTitle" tabindex="-1" autofocus></h3>
+  <p id="askText"></p>
+  <button class="btn wide" id="askOk" type="button"></button>
+  <button class="btn wide" type="button" data-close>Annulla</button>
+</dialog>
+
+<script>
+(() => {
+'use strict';
+const KEY = 'spesa-mamma-v1';
+const MAX_CENTS = 10000000;
+const $ = id => document.getElementById(id);
+let state = { v: 1, items: [], trips: [] };
+let editingId = null;
+let toastTimer = 0;
+let undoSnapshot = null;
+
+/* ---------- soldi: sempre in centesimi interi ---------- */
+const fmt = c => '€ ' + (c / 100).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const sum = items => items.reduce((a, i) => a + (i.cents || 0), 0);
+// null = vuoto, undefined = non valido
+function parsePrice(text) {
+  let s = text.replace(/[€\s]/g, '');
+  if (!s) return null;
+  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+  if (!/^(\d+(\.\d{0,2})?|\.\d{1,2})$/.test(s)) return undefined;
+  const c = Math.round(Number(s) * 100);
+  return c <= MAX_CENTS ? c : undefined;
+}
+
+/* ---------- salvataggio ---------- */
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const cleanCents = c => Number.isInteger(c) && c >= 0 && c <= MAX_CENTS ? c : null;
+function cleanProduct(p) {
+  if (typeof p.name !== 'string' || !p.name) throw new Error('nome');
+  return { name: p.name.slice(0, 60), cents: cleanCents(p.cents) };
+}
+function sanitize(d) {
+  if (!d || d.v !== 1 || !Array.isArray(d.items) || !Array.isArray(d.trips)) return null;
+  try {
+    return {
+      v: 1,
+      items: d.items.map(i => ({ id: String(i.id || uid()), ...cleanProduct(i), done: !!i.done })),
+      trips: d.trips.map(t => {
+        if (isNaN(Date.parse(t.date))) throw new Error('data');
+        return { id: String(t.id || uid()), date: t.date, store: String(t.store || '').slice(0, 40),
+                 reimbursedAt: t.reimbursedAt || null, items: t.items.map(cleanProduct) };
+      })
+    };
+  } catch (e) { return null; }
+}
+function warnStorage(msg) {
+  $('storageWarn').textContent = msg;
+  $('storageWarn').hidden = !msg;
+}
+const NO_SAVE = 'Attenzione: questo browser non sta salvando i dati. Se chiudi la pagina li perdi.';
+function load() {
+  let raw = null;
+  try {
+    localStorage.setItem(KEY + '-test', '1');
+    localStorage.removeItem(KEY + '-test');
+  } catch (e) { warnStorage(NO_SAVE); }
+  try { raw = localStorage.getItem(KEY); } catch (e) { warnStorage(NO_SAVE); }
+  if (raw === null) return;
+  let data = null;
+  try { data = sanitize(JSON.parse(raw)); } catch (e) {}
+  if (data) { state = data; return; }
+  try { localStorage.setItem(KEY + '-illeggibile', raw); } catch (e) {}
+  warnStorage('I dati salvati non erano leggibili: ne ho messo da parte una copia e sono ripartito da zero.');
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch (e) { warnStorage(NO_SAVE); }
+}
+// Ogni modifica passa di qui; con un messaggio si può annullare
+function commit(change, message) {
+  const before = JSON.stringify(state);
+  hideToast();
+  change();
+  save();
+  render();
+  if (message) showToast(message, before);
+}
+
+/* ---------- avvisi ---------- */
+function showToast(text, snapshot) {
+  clearTimeout(toastTimer);
+  undoSnapshot = snapshot || null;
+  $('toastText').textContent = text;
+  $('toastUndo').hidden = !undoSnapshot;
+  $('toast').hidden = false;
+  toastTimer = setTimeout(hideToast, 7000);
+}
+function hideToast() {
+  clearTimeout(toastTimer);
+  undoSnapshot = null;
+  $('toast').hidden = true;
+}
+$('toastUndo').addEventListener('click', () => {
+  if (!undoSnapshot) return;
+  state = JSON.parse(undoSnapshot);
+  hideToast(); save(); render();
+});
+function ask(title, text, okLabel, danger, action) {
+  $('askTitle').textContent = title;
+  $('askText').textContent = text;
+  $('askOk').textContent = okLabel;
+  $('askOk').className = 'btn wide ' + (danger ? 'danger' : 'primary');
+  $('askOk').onclick = () => { $('askDlg').close(); action(); };
+  $('askDlg').showModal();
+}
+document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
+
+/* ---------- disegno ---------- */
+function el(tag, className, text) {
+  const n = document.createElement(tag);
+  if (className) n.className = className;
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+function renderList() {
+  $('itemList').replaceChildren(...state.items.map(item => {
+    const li = el('li', 'item' + (item.done ? ' done' : ''));
+    const check = el('button', 'check');
+    check.type = 'button';
+    check.setAttribute('role', 'checkbox');
+    check.setAttribute('aria-checked', item.done);
+    const box = el('span', 'box', '✓');
+    box.setAttribute('aria-hidden', 'true');
+    check.append(box, el('span', 'name', item.name));
+    check.onclick = () => commit(() => { item.done = !item.done; });
+    const price = el('button', 'price' + (item.cents === null ? ' missing' : ''), fmt(item.cents || 0));
+    price.type = 'button';
+    price.setAttribute('aria-label', 'Prezzo di ' + item.name + ': ' + fmt(item.cents || 0) + '. Modifica');
+    price.onclick = () => openPrice(item);
+    li.append(check, price);
+    return li;
+  }));
+  const done = state.items.filter(i => i.done);
+  const pending = sum(state.items.filter(i => !i.done));
+  $('cartTotal').textContent = fmt(sum(done));
+  $('cartCount').textContent = state.items.length ? done.length + ' presi su ' + state.items.length : 'Nessun prodotto';
+  $('cartPending').textContent = 'Non ancora presi, con prezzo: ' + fmt(pending);
+  $('cartPending').hidden = !pending;
+  $('emptyList').hidden = state.items.length > 0;
+  $('listHint').hidden = !state.items.length;
+  $('closeBtn').disabled = !state.items.length;
+}
+const dateText = iso => new Date(iso).toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
+function whatsappLink(trip) {
+  const day = new Date(trip.date).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const text = [
+    '*Spesa di ' + day + '*',
+    'Negozio: ' + (trip.store || 'non indicato'),
+    '',
+    ...trip.items.map(p => '• ' + p.name + ': ' + (p.cents === null ? 'prezzo non inserito' : fmt(p.cents))),
+    '',
+    '*Totale: ' + fmt(sum(trip.items)) + '*'
+  ].join('\n');
+  // toglie eventuali mezze emoji, che bloccherebbero la codifica del link
+  const safe = Array.from(text, c => /^[\uD800-\uDFFF]$/.test(c) ? '' : c).join('');
+  return 'https://wa.me/?text=' + encodeURIComponent(safe);
+}
+function renderHistory() {
+  const due = state.trips.filter(t => !t.reimbursedAt);
+  $('dueTotal').textContent = fmt(due.reduce((a, t) => a + sum(t.items), 0));
+  $('dueCount').textContent = !due.length ? 'Sei in pari' : due.length === 1 ? '1 spesa da rimborsare' : due.length + ' spese da rimborsare';
+  $('markAll').disabled = !due.length;
+  $('emptyTrips').hidden = state.trips.length > 0;
+  const open = new Set([...document.querySelectorAll('.trip[open]')].map(d => d.dataset.id));
+  $('tripList').replaceChildren(...state.trips.map(trip => {
+    const card = el('details', 'trip');
+    card.dataset.id = trip.id;
+    card.open = open.has(trip.id);
+    const total = fmt(sum(trip.items));
+    const head = el('summary');
+    const left = el('span', 'where');
+    left.append(el('span', 'date', dateText(trip.date)), el('span', 'store', trip.store || 'Negozio non indicato'));
+    const right = el('span', 'right');
+    right.append(el('span', 'total', total), el('span', 'badge' + (trip.reimbursedAt ? ' paid' : ''), trip.reimbursedAt ? 'Rimborsata' : 'Da rimborsare'));
+    head.append(left, right);
+    const detail = el('div', 'detail');
+    const ul = el('ul');
+    ul.append(...trip.items.map(p => {
+      const li = el('li');
+      li.append(el('span', '', p.name), el('span', '', p.cents === null ? 'senza prezzo' : fmt(p.cents)));
+      return li;
+    }));
+    const del = el('button', 'btn textlink', 'Elimina questa spesa');
+    del.type = 'button';
+    del.onclick = () => ask('Eliminare questa spesa?',
+      dateText(trip.date) + ', ' + total + '. Sparisce dallo storico' + (trip.reimbursedAt ? '.' : ' e dal totale da rimborsare.'),
+      'Elimina', true,
+      () => commit(() => { state.trips = state.trips.filter(t => t.id !== trip.id); }, 'Spesa eliminata'));
+    const wa = el('a', 'btn wa wide', 'Invia su WhatsApp');
+    wa.href = whatsappLink(trip);
+    wa.target = '_blank';
+    wa.rel = 'noopener';
+    detail.append(ul, wa, del);
+    card.append(head, detail);
+    return card;
+  }));
+}
+function render() { renderList(); renderHistory(); }
+
+/* ---------- schede ---------- */
+function showTab(history) {
+  $('viewList').hidden = history;
+  $('viewHistory').hidden = !history;
+  $('topbar').hidden = history;
+  $('closeWrap').hidden = history;
+  $('tabList').setAttribute('aria-selected', !history);
+  $('tabHistory').setAttribute('aria-selected', history);
+  $('viewHistory').style.paddingTop = history ? 'calc(env(safe-area-inset-top) + 14px)' : '';
+  $('main').scrollTop = 0;
+  hideToast();
+}
+$('tabList').onclick = () => showTab(false);
+$('tabHistory').onclick = () => showTab(true);
+
+/* ---------- aggiunta e prezzo ---------- */
+const PRICE_ERROR = 'Prezzo non valido. Scrivilo così: 1,49';
+function showError(id, text) { $(id).textContent = text || ''; $(id).hidden = !text; }
+$('addForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('newName').value.trim();
+  const cents = parsePrice($('newPrice').value);
+  if (!name) { showError('addError', 'Scrivi il nome del prodotto.'); $('newName').focus(); return; }
+  if (cents === undefined) { showError('addError', PRICE_ERROR); $('newPrice').focus(); return; }
+  showError('addError');
+  commit(() => state.items.unshift({ id: uid(), name, cents, done: false }));
+  $('addForm').reset();
+  $('newName').focus();
+});
+function openPrice(item) {
+  hideToast();
+  editingId = item.id;
+  $('priceName').textContent = item.name;
+  $('priceInput').value = item.cents === null ? '' : (item.cents / 100).toFixed(2).replace('.', ',');
+  showError('priceError');
+  $('priceDlg').showModal();
+  // focus nello stesso tocco, così su iPhone si apre la tastiera
+  $('priceInput').focus();
+  $('priceInput').select();
+}
+$('priceForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const cents = parsePrice($('priceInput').value);
+  if (cents === undefined) { showError('priceError', PRICE_ERROR); return; }
+  $('priceDlg').close();
+  commit(() => {
+    const item = state.items.find(i => i.id === editingId);
+    if (!item) return;
+    item.cents = cents;
+    if (cents !== null) item.done = true;
+  });
+});
+$('deleteItem').onclick = () => {
+  $('priceDlg').close();
+  commit(() => { state.items = state.items.filter(i => i.id !== editingId); }, 'Prodotto tolto dalla lista');
+};
+
+/* ---------- chiusura spesa ---------- */
+$('closeBtn').onclick = () => {
+  const done = state.items.filter(i => i.done);
+  const left = state.items.filter(i => !i.done);
+  if (!done.length) { showToast('Prima spunta i prodotti che hai preso.'); return; }
+  hideToast();
+  const noPrice = done.filter(i => i.cents === null);
+  $('closeTotal').textContent = done.length + (done.length === 1 ? ' prodotto: ' : ' prodotti: ') + fmt(sum(done));
+  $('closeWarn').textContent = 'Manca il prezzo di: ' + noPrice.map(i => i.name).join(', ') + '. Nel totale vale € 0,00.';
+  $('closeWarn').hidden = !noPrice.length;
+  $('closeLeft').textContent = 'Non hai spuntato: ' + left.map(i => i.name).join(', ') + '. Vuoi tenerli in lista?';
+  $('closeLeft').hidden = !left.length;
+  $('saveKeep').textContent = left.length ? 'Salva e tieni i non presi' : 'Salva spesa';
+  $('saveDrop').hidden = !left.length;
+  $('storeInput').value = '';
+  $('closeDlg').showModal();
+};
+function saveTrip(keepLeft) {
+  if (!$('closeDlg').open) return;
+  const store = $('storeInput').value.trim();
+  $('closeDlg').close();
+  commit(() => {
+    const bought = state.items.filter(i => i.done).map(({ name, cents }) => ({ name, cents }));
+    if (!bought.length) return;
+    state.trips.unshift({ id: uid(), date: new Date().toISOString(), store, reimbursedAt: null, items: bought });
+    state.items = keepLeft ? state.items.filter(i => !i.done) : [];
+  }, 'Spesa salvata nello storico');
+}
+$('saveKeep').onclick = () => saveTrip(true);
+$('saveDrop').onclick = () => saveTrip(false);
+$('storeInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
+
+/* ---------- rimborsi ---------- */
+$('markAll').onclick = () => ask('Segnare tutto come rimborsato?',
+  'Confermi di aver ricevuto ' + $('dueTotal').textContent + '? Lo storico resta.',
+  'Sì, ho ricevuto i soldi', false,
+  () => commit(() => {
+    const now = new Date().toISOString();
+    state.trips.forEach(t => { t.reimbursedAt = t.reimbursedAt || now; });
+  }, 'Segnato come rimborsato'));
+
+/* ---------- backup su file ---------- */
+// dentro l'artifact di Claude il file si scarica solo tramite questa funzione
+const claudeDownloads = window.claude && window.claude.use ? window.claude.use('downloads') : null;
+const pad = n => String(n).padStart(2, '0');
+function exportBackup() {
+  const d = new Date();
+  const filename = 'spesa-mamma-backup-' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '.json';
+  const data = JSON.stringify(state, null, 2);
+  if (claudeDownloads) {
+    const failed = () => showToast('Qui non riesco a salvare il file. Apri l’app nel browser.');
+    claudeDownloads.then(api => {
+      if (!api) return failed();
+      return api.save({ filename, data }).then(() => showToast('Backup salvato'));
+    }).catch(e => { if (!e || e.code !== 'declined') failed(); });
+    return;
+  }
+  const url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+  const a = el('a');
+  a.href = url;
+  a.download = filename;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  showToast('File di backup creato: cercalo nei Download.');
+}
+function importBackup(file) {
+  const invalid = () => showToast('Questo file non è un backup valido.');
+  file.text().then(text => {
+    let data = null;
+    try { data = sanitize(JSON.parse(text)); } catch (e) {}
+    if (!data) return invalid();
+    ask('Sostituire i dati attuali?',
+      'Prodotti in lista: ' + data.items.length + '. Spese nello storico: ' + data.trips.length + '. I dati di ora vengono sostituiti.',
+      'Sostituisci', true,
+      () => commit(() => { state = data; }, 'Backup importato'));
+  }, invalid);
+}
+$('exportBackup').onclick = exportBackup;
+$('importBackup').onclick = () => { $('importFile').value = ''; $('importFile').click(); };
+$('importFile').onchange = e => { if (e.target.files[0]) importBackup(e.target.files[0]); };
+
+/* ---------- avvio ---------- */
+window.addEventListener('storage', e => { if (e.key === KEY) { load(); hideToast(); render(); } });
+load();
+render();
+
+// se la pagina pubblicata viene aggiornata, non perdere ciò che si stava scrivendo
+const hot = window.claude && window.claude.hot;
+const restoreDraft = d => { if (d && d.n) $('newName').value = d.n; if (d && d.p) $('newPrice').value = d.p; };
+if (hot) {
+  if (hot.snapshot) hot.snapshot(() => ({ n: $('newName').value, p: $('newPrice').value }));
+  if (hot.ready) hot.ready(restoreDraft); else restoreDraft(hot.data);
+}
+})();
+</script>
+</body>
+</html>
