@@ -2,6 +2,9 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>La spesa di mamma</title>
 <meta name="claude:search" content="Lista della spesa in italiano con il prezzo di ogni prodotto. Si spuntano i prodotti presi, si chiude la spesa e si vede nello storico il totale speso. I dati restano nel browser del telefono.">
@@ -11,105 +14,120 @@
 <meta name="apple-mobile-web-app-title" content="Spesa">
 <link rel="icon" type="image/jpeg" href="icona.jpg">
 <link rel="apple-touch-icon" href="icona.jpg">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
 /* Layout: barra totale in alto, contenuto che scorre, azione e schede in basso (uso col pollice) */
 :root{
   color-scheme:light;
   --paper:#f2f5f1; --card:#fff; --ink:#122019; --muted:#4f5f56; --line:#d3ddd6;
-  --green:#166534; --green-dark:#14532d; --green-soft:#e2f0e6;
+  --green:#166534; --green-dark:#14532d; --green-soft:#e2f0e6; --orange:#e45901;
   --warn:#7a4a00; --warn-bg:#fff1cc; --danger:#a11d1d;
   --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
-body{display:flex;flex-direction:column;background:var(--paper);color:var(--ink);font:18px/1.4 var(--font);-webkit-text-size-adjust:100%}
+body{display:flex;flex-direction:column;background:var(--paper);color:var(--ink);font:16px/1.4 var(--font);-webkit-text-size-adjust:100%}
 main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
-section{max-width:560px;margin:0 auto;padding:14px 14px 24px}
-h2{font-size:20px;margin:22px 2px 10px}
-h3{font-size:23px;margin:0 0 12px;overflow-wrap:anywhere;outline:none}
+section{max-width:560px;margin:0 auto;padding:8px 10px 14px}
+h2{font-size:17px;margin:12px 2px 8px}
+h3{font-size:19px;margin:0 0 8px;overflow-wrap:anywhere;outline:none}
 p{margin:8px 0}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid #2563eb;outline-offset:2px}
-label{display:block;font-size:16px;font-weight:600;color:var(--muted);margin-bottom:4px}
-input{width:100%;min-height:56px;padding:10px 14px;font-size:21px;background:#fff;border:2px solid #9fb0a5;border-radius:12px}
-.btn{min-height:56px;padding:10px 18px;border-radius:12px;border:2px solid var(--green);background:#fff;color:var(--green-dark);font-weight:700;font-size:19px}
+label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:2px}
+input{width:100%;min-height:48px;padding:6px 12px;font-size:18px;background:#fff;border:2px solid #9fb0a5;border-radius:12px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.pick select{width:100%;min-height:48px;padding:0 12px;font:inherit;font-size:18px;color:var(--ink);background:#fff;border:2px solid #9fb0a5;border-radius:12px}
+.btn{min-height:48px;padding:6px 14px;border-radius:12px;border:2px solid var(--green);background:#fff;color:var(--green-dark);font-weight:700;font-size:17px}
 .btn.primary{background:var(--green);color:#fff}
 .btn.danger{background:var(--danger);border-color:var(--danger);color:#fff}
-.btn.wide{width:100%;margin-top:10px}
-.btn.textlink{border:0;background:none;color:var(--danger);text-decoration:underline;width:100%;margin-top:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.btn.wide{width:100%;margin-top:8px}
+.btn.textlink{border:0;background:none;color:var(--danger);text-decoration:underline;width:100%;margin-top:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 10px}
 .error{color:var(--danger);font-weight:600}
-.warn{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 12px;font-weight:600;overflow-wrap:anywhere}
+.warn{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:8px 10px;font-weight:600;overflow-wrap:anywhere}
 .banner{margin:0;border-radius:0}
 .empty{text-align:center;color:var(--muted);padding:28px 12px}
-.hint{text-align:center;color:var(--muted);font-size:15px}
 
-.top{background:var(--green-dark);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px}
+.top{background:var(--green-dark);color:#fff;padding:calc(env(safe-area-inset-top) + 6px) 14px 6px;border-bottom:5px solid var(--orange)}
 .top-inner{max-width:528px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px}
-.top-label{display:block;font-weight:700;font-size:19px}
-.top-sub{display:block;font-size:15px;opacity:.85}
-.top-total{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums}
-.top-pending{width:100%;font-size:15px;opacity:.9}
+.brand{display:flex;gap:10px;align-items:center;min-width:0}
+.tile{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:13px;background:var(--orange);color:#fff}
+.top-label{display:block;font-weight:700;font-size:16px}
+.top-sub{display:block;font-size:13px;opacity:.85}
+.top-total{margin-left:auto;font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+.top-pending{width:100%;font-size:13px;opacity:.9}
 
-.add-row{display:flex;gap:10px;align-items:flex-end;margin-top:10px}
+.add-row{display:flex;gap:10px;align-items:flex-end;margin-top:6px}
 .add-row>div{flex:1;min-width:0}
-.items{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
-.item{display:flex;align-items:stretch;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px}
+.items{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.item{display:flex;align-items:stretch;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px}
 .item.done{background:var(--green-soft);border-color:#b8d8c2}
-.check{flex:1;min-width:0;display:flex;align-items:center;gap:12px;background:none;border:0;text-align:left;padding:6px;min-height:60px;font-size:21px}
-.box{flex:none;width:36px;height:36px;border-radius:10px;border:3px solid var(--green);background:#fff;display:grid;place-items:center;color:transparent;font-weight:800;font-size:24px}
+.check{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:none;border:0;text-align:left;padding:2px 4px;min-height:48px;font-size:17px}
+.box{flex:none;width:28px;height:28px;border-radius:8px;border:2px solid var(--green);background:#fff;display:grid;place-items:center;color:transparent;font-weight:800;font-size:18px}
 .done .box{background:var(--green);color:#fff}
 .name{overflow-wrap:anywhere}
 .done .name{text-decoration:line-through;text-decoration-thickness:2px;color:var(--muted)}
-.price{flex:none;min-width:108px;padding:0 10px;border-radius:12px;border:2px solid var(--green);background:#fff;font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}
+.price{flex:none;min-width:84px;padding:0 6px;border-radius:12px;border:2px solid var(--green);background:#fff;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}
 .price.missing{border:2px dashed #a86a00;color:var(--warn);background:#fffaf0}
+.pen{flex:none;width:48px;padding:0;display:grid;place-items:center;border:2px solid var(--green);border-radius:12px;background:#fff;color:var(--green)}
 
-.summary{text-align:center}
-.summary .lbl{display:block;font-weight:700;color:var(--muted)}
-.summary output{display:block;font-size:46px;font-weight:800;color:var(--green-dark);font-variant-numeric:tabular-nums}
 .trip{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
-.trip summary{-webkit-tap-highlight-color:transparent;list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:12px;padding:14px;min-height:76px;align-items:center}
+.trip summary{-webkit-tap-highlight-color:transparent;list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:12px;padding:8px 12px;min-height:58px;align-items:center}
 .trip summary::-webkit-details-marker{display:none}
 .trip .where{display:block;min-width:0;overflow-wrap:anywhere}
 .trip .date{display:block;font-weight:700}
-.trip .store{display:block;color:var(--muted);font-size:16px}
+.trip .store{display:block;color:var(--muted);font-size:14px}
 .trip .right{text-align:right;flex:none}
-.trip .total{display:block;font-weight:800;font-size:22px;font-variant-numeric:tabular-nums}
-.detail{border-top:2px dashed var(--line);padding:6px 14px 14px}
+.trip .total{display:block;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}
+.detail{border-top:2px dashed var(--line);padding:4px 12px 10px}
 .detail ul{list-style:none;margin:0;padding:0}
-.detail li{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid var(--line)}
-.detail li span:first-child{min-width:0;overflow-wrap:anywhere}
-.detail li span:last-child{flex:none;font-variant-numeric:tabular-nums}
+.detail li{display:flex;align-items:center;gap:10px;padding:3px 0;border-bottom:1px solid var(--line)}
+.detail .pname{flex:1;min-width:0;overflow-wrap:anywhere}
+.detail .pprice{flex:none;font-variant-numeric:tabular-nums}
+.note{display:flex;align-items:center;gap:6px;margin:4px 0;font-size:14px;color:var(--muted)}
+.note b{min-width:0;overflow-wrap:anywhere}
+.note .pen{margin-left:auto}
+.detail .pen{width:44px;height:44px;border-width:1px}
 .btn.wa{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;background:#25d366;border-color:#25d366;color:#052e18}
 .backup{margin-top:30px;text-align:center;color:var(--muted);font-size:15px}
 .backup-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .backup .btn{min-height:48px;padding:6px 8px;font-size:16px}
 
 .dock{background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.close-wrap{padding:10px 14px;max-width:560px;margin:0 auto}
-.close-wrap .btn{width:100%;min-height:62px;font-size:21px}
+.close-wrap{display:flex;gap:8px;padding:6px 12px;max-width:560px;margin:0 auto}
+.close-wrap .btn{min-height:48px;font-size:17px}
+.close-wrap #closeBtn{flex:1;min-width:0}
+.close-wrap .send{flex:none;width:104px;padding:0 4px;font-size:16px;white-space:nowrap}
+.send[aria-disabled="true"]{opacity:.45;cursor:default}
 .tabs{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
-.tabs button{min-height:64px;border:0;border-top:5px solid transparent;background:#fff;color:var(--muted);font-weight:600;font-size:17px;padding:4px}
+.tabs button{min-height:50px;border:0;border-top:4px solid transparent;background:#fff;color:var(--muted);font-weight:600;font-size:15px;padding:4px}
 .tabs button[aria-selected="true"]{border-top-color:var(--green);color:var(--green-dark);font-weight:800;background:var(--green-soft)}
 
-dialog{width:calc(100% - 24px);max-width:420px;max-height:calc(100% - 32px);overflow:auto;margin:calc(env(safe-area-inset-top) + 16px) auto auto;border:0;border-radius:18px;padding:20px;color:var(--ink);background:#fff}
+dialog{width:calc(100% - 24px);max-width:420px;max-height:calc(100% - 32px);overflow:auto;margin:calc(env(safe-area-inset-top) + 16px) auto auto;border:0;border-top:6px solid var(--orange);border-radius:18px;padding:14px;color:var(--ink);background:#fff}
 dialog::backdrop{background:rgba(8,20,13,.6)}
-.big{font-size:24px;font-weight:800}
+.big{font-size:20px;font-weight:800}
+#nameWrap{margin-bottom:8px}
 
-.toast{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 158px);max-width:536px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--ink);color:#fff;border-radius:14px;padding:10px 12px 10px 16px;z-index:5}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 120px);max-width:536px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--ink);color:#fff;border-radius:14px;padding:10px 12px 10px 16px;z-index:5}
 .toast button{flex:none;min-height:48px;padding:0 16px;border:0;border-radius:10px;background:#fff;color:var(--ink);font-weight:800}
+@media (max-width:359px){.top-total{font-size:26px}.tile{width:34px;height:34px}.close-wrap{padding:6px 8px}.close-wrap .send{width:96px;font-size:15px}.close-wrap #closeBtn{font-size:16px;padding:6px 4px}}
 </style>
 </head>
 <body>
 
 <header class="top" id="topbar">
-  <div class="top-inner">
-    <div><span class="top-label">Totale Carrello</span><span class="top-sub" id="cartCount"></span></div>
+  <div class="top-inner" id="topList">
+    <div class="brand"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18l-2 10H5z"/><path d="M8 10l3-6M16 10l-3-6"/><path d="M9 15l2 2 4-4"/></svg></span><div><span class="top-label">Totale Carrello</span><span class="top-sub" id="cartCount"></span></div></div>
     <output class="top-total" id="cartTotal" aria-live="polite">€ 0,00</output>
     <div class="top-pending" id="cartPending" hidden></div>
+  </div>
+  <div class="top-inner" id="topHistory" hidden>
+    <div class="brand"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18l-2 10H5z"/><path d="M8 10l3-6M16 10l-3-6"/><path d="M9 15l2 2 4-4"/></svg></span><div><span class="top-label">Totale spese</span><span class="top-sub" id="allCount"></span></div></div>
+    <output class="top-total" id="allTotal">€ 0,00</output>
   </div>
 </header>
 <p class="warn banner" id="storageWarn" role="alert" hidden></p>
@@ -130,15 +148,9 @@ dialog::backdrop{background:rgba(8,20,13,.6)}
     </form>
     <ul class="items" id="itemList"></ul>
     <p class="empty" id="emptyList">La lista è vuota.<br>Scrivi il primo prodotto qui sopra.</p>
-    <p class="hint" id="listHint">Tocca il nome per spuntarlo. Tocca il prezzo per scriverlo o per togliere il prodotto.</p>
   </section>
 
   <section id="viewHistory" aria-label="Storico" hidden>
-    <div class="card summary">
-      <span class="lbl">Totale spese</span>
-      <output id="allTotal">€ 0,00</output>
-      <span id="allCount"></span>
-    </div>
     <h2>Spese passate</h2>
     <div id="tripList"></div>
     <p class="empty" id="emptyTrips">Nessuna spesa salvata.<br>Quando ne chiudi una, la trovi qui.</p>
@@ -155,6 +167,7 @@ dialog::backdrop{background:rgba(8,20,13,.6)}
 
 <footer class="dock">
   <div class="close-wrap" id="closeWrap">
+    <a class="btn wa send" id="sendList" target="_blank" rel="noopener">Invia lista</a>
     <button class="btn primary" id="closeBtn" type="button">Chiudi Spesa e Salva</button>
   </div>
   <nav class="tabs" role="tablist">
@@ -167,13 +180,31 @@ dialog::backdrop{background:rgba(8,20,13,.6)}
 
 <dialog id="priceDlg" aria-labelledby="priceName">
   <form id="priceForm" autocomplete="off" novalidate>
-    <h3 id="priceName"></h3>
+    <h3 id="priceName" tabindex="-1"></h3>
+    <div id="nameWrap" hidden>
+      <label for="nameInput">Nome</label>
+      <input id="nameInput" type="text" maxlength="60" enterkeyhint="done" placeholder="Es. Burro">
+    </div>
     <label for="priceInput">Prezzo in € (se sono più pezzi, scrivi il totale)</label>
     <input id="priceInput" type="text" inputmode="decimal" maxlength="10" enterkeyhint="done" placeholder="0,00">
+    <div class="pick">
+      <div><label for="priceEuro">Euro</label><select id="priceEuro"></select></div>
+      <div><label for="priceCent">Centesimi</label><select id="priceCent"></select></div>
+    </div>
     <p class="error" id="priceError" role="alert" hidden></p>
-    <button class="btn primary wide" type="submit">Salva prezzo</button>
+    <button class="btn primary wide" type="submit" id="saveProduct">Salva prezzo</button>
     <button class="btn wide" type="button" data-close>Annulla</button>
     <button class="btn textlink" type="button" id="deleteItem">Togli dalla lista</button>
+  </form>
+</dialog>
+
+<dialog id="storeDlg" aria-labelledby="storeTitle">
+  <form id="storeForm" autocomplete="off" novalidate>
+    <h3 id="storeTitle">Cambia negozio</h3>
+    <label for="editStore">Negozio</label>
+    <input id="editStore" type="text" maxlength="40" enterkeyhint="done">
+    <button class="btn primary wide" type="submit">Salva</button>
+    <button class="btn wide" type="button" data-close>Annulla</button>
   </form>
 </dialog>
 
@@ -199,11 +230,17 @@ dialog::backdrop{background:rgba(8,20,13,.6)}
 <script>
 (() => {
 'use strict';
+// L'app non si usa dentro la pagina di un altro sito
+if (window.top !== window.self) { document.body.textContent = 'Apri l’app dal suo indirizzo.'; return; }
 const KEY = 'spesa-mamma-v1';
 const MAX_CENTS = 10000000;
+const EDIT_DAYS = 7; // per quanti giorni una spesa salvata si può correggere
+const PEN_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
+const LOCK_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const $ = id => document.getElementById(id);
 let state = { v: 1, items: [], trips: [] };
-let editingId = null;
+let dialogActions = null;
+let storeTrip = null;
 let toastTimer = 0;
 let undoSnapshot = null;
 
@@ -310,6 +347,14 @@ function el(tag, className, text) {
   if (text !== undefined) n.textContent = text;
   return n;
 }
+function penButton(label, action) {
+  const b = el('button', 'pen');
+  b.type = 'button';
+  b.innerHTML = PEN_SVG;
+  b.setAttribute('aria-label', label);
+  b.onclick = action;
+  return b;
+}
 function renderList() {
   $('itemList').replaceChildren(...state.items.map(item => {
     const li = el('li', 'item' + (item.done ? ' done' : ''));
@@ -325,18 +370,20 @@ function renderList() {
     price.type = 'button';
     price.setAttribute('aria-label', 'Prezzo di ' + item.name + ': ' + fmt(item.cents || 0) + '. Modifica');
     price.onclick = () => openPrice(item);
-    li.append(check, price);
+    li.append(check, price, penButton('Modifica ' + item.name, () => openEdit(item)));
     return li;
   }));
   const done = state.items.filter(i => i.done);
   const pending = sum(state.items.filter(i => !i.done));
   $('cartTotal').textContent = fmt(sum(done));
-  $('cartCount').textContent = state.items.length ? done.length + ' presi su ' + state.items.length : 'Nessun prodotto';
+  $('cartCount').textContent = state.items.length ? done.length + (done.length === 1 ? ' preso su ' : ' presi su ') + state.items.length : 'Nessun prodotto';
   $('cartPending').textContent = 'Non ancora presi, con prezzo: ' + fmt(pending);
   $('cartPending').hidden = !pending;
   $('emptyList').hidden = state.items.length > 0;
-  $('listHint').hidden = !state.items.length;
   $('closeBtn').disabled = !state.items.length;
+  const send = $('sendList');
+  if (state.items.length) send.href = waUrl(listMessage()); else send.removeAttribute('href');
+  send.setAttribute('aria-disabled', !state.items.length);
 }
 const dateText = iso => new Date(iso).toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
 function whatsappLink(trip) {
@@ -349,10 +396,47 @@ function whatsappLink(trip) {
     '',
     '*Totale: ' + fmt(sum(trip.items)) + '*'
   ].join('\n');
+  return waUrl(text);
+}
+function waUrl(text) {
   // toglie eventuali mezze emoji, che bloccherebbero la codifica del link
   const safe = Array.from(text, c => /^[\uD800-\uDFFF]$/.test(c) ? '' : c).join('');
   return 'https://wa.me/?text=' + encodeURIComponent(safe);
 }
+// Messaggio della lista: si adatta a ciò che c'è
+//  - tutti i prezzi: prezzi e totale (diviso tra da comprare e già presi se qualcosa è spuntato)
+//  - prezzi solo in parte, niente di spuntato: prezzi dove ci sono e totale parziale
+//  - nessun prezzo, niente di spuntato: solo i nomi
+//  - qualcosa di spuntato e prezzi non completi: da comprare e già presi, senza prezzi
+function listMessage() {
+  const items = state.items;
+  const done = items.filter(i => i.done);
+  const priced = items.filter(i => i.cents !== null).length;
+  const allPriced = priced === items.length;
+  const withPrices = allPriced || (!done.length && priced > 0);
+  const row = mark => p => mark + ' ' + p.name + (withPrices && p.cents !== null ? ': ' + fmt(p.cents) : '');
+  const lines = ['*Lista della spesa*', new Date().toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' }), ''];
+  if (done.length) {
+    const todo = items.filter(i => !i.done);
+    if (todo.length) lines.push('_Da comprare_', ...todo.map(row('•')), '');
+    lines.push('_Già presi_', ...done.map(row('✓')));
+  } else {
+    lines.push(...items.map(row('•')));
+  }
+  if (allPriced) lines.push('', '*Totale: ' + fmt(sum(items)) + '*');
+  else if (withPrices) lines.push('', 'Totale parziale: ' + fmt(sum(items)), '(esclusi i prezzi mancanti)');
+  return lines.join('\n');
+}
+
+/* ---------- storico: correzioni entro 7 giorni ---------- */
+// scade alla fine del settimo giorno dopo il salvataggio; correggere non fa ripartire il conto
+function editDeadline(trip) {
+  const d = new Date(trip.date);
+  d.setDate(d.getDate() + EDIT_DAYS);
+  d.setHours(23, 59, 59, 999);
+  return d;
+}
+const canEdit = trip => Date.now() <= editDeadline(trip).getTime();
 function renderHistory() {
   const n = state.trips.length;
   $('allTotal').textContent = fmt(state.trips.reduce((a, t) => a + sum(t.items), 0));
@@ -366,15 +450,28 @@ function renderHistory() {
     const total = fmt(sum(trip.items));
     const head = el('summary');
     const left = el('span', 'where');
-    left.append(el('span', 'date', dateText(trip.date)), el('span', 'store', trip.store || 'Negozio non indicato'));
+    const editable = canEdit(trip);
+    left.append(el('span', 'date', dateText(trip.date)), el('span', 'store', (trip.store || 'Negozio non indicato') + (editable ? '' : ' · bloccata')));
     const right = el('span', 'right');
     right.append(el('span', 'total', total));
     head.append(left, right);
     const detail = el('div', 'detail');
+    if (editable) {
+      const until = editDeadline(trip).toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'long' });
+      const shop = el('p', 'note');
+      shop.append('Negozio: ', el('b', '', trip.store || 'non indicato'), penButton('Cambia negozio', () => editStore(trip)));
+      detail.append(el('p', 'note', 'Modificabile fino a ' + until), shop);
+    } else {
+      const locked = el('p', 'note');
+      locked.innerHTML = LOCK_SVG;
+      locked.append('Non più modificabile (oltre ' + EDIT_DAYS + ' giorni)');
+      detail.append(locked);
+    }
     const ul = el('ul');
     ul.append(...trip.items.map(p => {
       const li = el('li');
-      li.append(el('span', '', p.name), el('span', '', p.cents === null ? 'senza prezzo' : fmt(p.cents)));
+      li.append(el('span', 'pname', p.name), el('span', 'pprice', p.cents === null ? 'senza prezzo' : fmt(p.cents)));
+      if (editable) li.append(penButton('Modifica ' + p.name, () => editTripProduct(trip, p)));
       return li;
     }));
     const del = el('button', 'btn textlink', 'Elimina questa spesa');
@@ -382,12 +479,19 @@ function renderHistory() {
     del.onclick = () => ask('Eliminare questa spesa?',
       dateText(trip.date) + ', ' + total + '. Sparisce dallo storico e dal totale spese.',
       'Elimina', true,
-      () => commit(() => { state.trips = state.trips.filter(t => t.id !== trip.id); }, 'Spesa eliminata'));
+      () => deleteTrip(trip));
     const wa = el('a', 'btn wa wide', 'Invia su WhatsApp');
     wa.href = whatsappLink(trip);
     wa.target = '_blank';
     wa.rel = 'noopener';
-    detail.append(ul, wa, del);
+    detail.append(ul);
+    if (editable) {
+      const add = el('button', 'btn wide', '+ Aggiungi prodotto dimenticato');
+      add.type = 'button';
+      add.onclick = () => addTripProduct(trip);
+      detail.append(add);
+    }
+    detail.append(wa, del);
     card.append(head, detail);
     return card;
   }));
@@ -398,11 +502,11 @@ function render() { renderList(); renderHistory(); }
 function showTab(history) {
   $('viewList').hidden = history;
   $('viewHistory').hidden = !history;
-  $('topbar').hidden = history;
+  $('topList').hidden = history;
+  $('topHistory').hidden = !history;
   $('closeWrap').hidden = history;
   $('tabList').setAttribute('aria-selected', !history);
   $('tabHistory').setAttribute('aria-selected', history);
-  $('viewHistory').style.paddingTop = history ? 'calc(env(safe-area-inset-top) + 14px)' : '';
   $('main').scrollTop = 0;
   hideToast();
 }
@@ -423,33 +527,120 @@ $('addForm').addEventListener('submit', e => {
   $('addForm').reset();
   $('newName').focus();
 });
-function openPrice(item) {
+/* tendine nel riquadro del prezzo: il campo di testo resta il valore che conta */
+const euroPick = $('priceEuro');
+const centPick = $('priceCent');
+function fillPick(select, values, label) {
+  const none = new Option('—', '');
+  none.disabled = true;
+  select.append(none, ...values.map(v => new Option(label(v), v)));
+}
+const EURO_BASE = Array.from({ length: 21 }, (_, n) => n);
+const CENT_BASE = [0, 50, 79, 89, 95, 99];
+// se il prezzo non è tra le scelte fisse, la voce esatta viene aggiunta solo per quel prodotto
+function showInPick(select, base, value, label) {
+  const values = value === null || base.includes(value) ? base : [...base, value].sort((x, y) => x - y);
+  select.replaceChildren();
+  fillPick(select, values, label);
+  select.value = value === null ? '' : String(value);
+}
+function syncPicks() {
+  const c = parsePrice($('priceInput').value);
+  const valid = typeof c === 'number';
+  showInPick(euroPick, EURO_BASE, valid ? Math.floor(c / 100) : null, n => n + ' €');
+  showInPick(centPick, CENT_BASE, valid ? c % 100 : null, n => String(n).padStart(2, '0'));
+}
+// ogni tendina cambia solo la sua parte del prezzo
+function pickPrice(euro, cent) {
+  const now = parsePrice($('priceInput').value) || 0;
+  const total = (euro === null ? Math.floor(now / 100) : euro) * 100 + (cent === null ? now % 100 : cent);
+  $('priceInput').value = (total / 100).toFixed(2).replace('.', ',');
+  showError('priceError');
+  syncPicks();
+}
+euroPick.onchange = () => pickPrice(Number(euroPick.value), null);
+centPick.onchange = () => pickPrice(null, Number(centPick.value));
+$('priceInput').addEventListener('input', syncPicks);
+
+function openProduct({ title, name = null, cents, saveLabel = 'Salva', deleteLabel = '', focus = 'priceName', save, remove }) {
   hideToast();
-  editingId = item.id;
-  $('priceName').textContent = item.name;
-  $('priceInput').value = item.cents === null ? '' : (item.cents / 100).toFixed(2).replace('.', ',');
+  dialogActions = { withName: name !== null, save, remove };
+  $('priceName').textContent = title;
+  $('nameWrap').hidden = name === null;
+  $('nameInput').value = name || '';
+  $('priceInput').value = cents === null ? '' : (cents / 100).toFixed(2).replace('.', ',');
+  $('saveProduct').textContent = saveLabel;
+  $('deleteItem').textContent = deleteLabel;
+  $('deleteItem').hidden = !deleteLabel;
+  syncPicks();
   showError('priceError');
   $('priceDlg').showModal();
   // focus nello stesso tocco, così su iPhone si apre la tastiera
-  $('priceInput').focus();
-  $('priceInput').select();
+  $(focus).focus();
+  if (focus === 'priceInput') $('priceInput').select();
 }
 $('priceForm').addEventListener('submit', e => {
   e.preventDefault();
+  const name = $('nameInput').value.trim();
   const cents = parsePrice($('priceInput').value);
+  if (dialogActions.withName && !name) { showError('priceError', 'Scrivi il nome del prodotto.'); $('nameInput').focus(); return; }
   if (cents === undefined) { showError('priceError', PRICE_ERROR); return; }
   $('priceDlg').close();
-  commit(() => {
-    const item = state.items.find(i => i.id === editingId);
-    if (!item) return;
-    item.cents = cents;
-    if (cents !== null) item.done = true;
-  });
+  dialogActions.save(name, cents);
 });
-$('deleteItem').onclick = () => {
-  $('priceDlg').close();
-  commit(() => { state.items = state.items.filter(i => i.id !== editingId); }, 'Prodotto tolto dalla lista');
-};
+$('nameInput').addEventListener('input', () => showError('priceError'));
+$('deleteItem').onclick = () => { $('priceDlg').close(); dialogActions.remove(); };
+
+/* prodotti della lista */
+const changeItem = (id, change) => commit(() => { const item = state.items.find(i => i.id === id); if (item) change(item); });
+const removeItem = id => commit(() => { state.items = state.items.filter(i => i.id !== id); }, 'Prodotto tolto dalla lista');
+// tocco sul prezzo: inserimento veloce, che segna il prodotto come preso
+function openPrice(item) {
+  openProduct({ title: item.name, cents: item.cents, saveLabel: 'Salva prezzo', deleteLabel: 'Togli dalla lista', focus: 'priceInput',
+    save: (_, cents) => changeItem(item.id, i => { i.cents = cents; if (cents !== null) i.done = true; }),
+    remove: () => removeItem(item.id) });
+}
+// matita: corregge nome e prezzo senza toccare la spunta
+function openEdit(item) {
+  openProduct({ title: 'Modifica prodotto', name: item.name, cents: item.cents, deleteLabel: 'Togli dalla lista',
+    save: (name, cents) => changeItem(item.id, i => { i.name = name; i.cents = cents; }),
+    remove: () => removeItem(item.id) });
+}
+
+/* spese salvate */
+// ricontrolla la scadenza al salvataggio: la pagina può essere rimasta aperta a lungo
+function changeTrip(trip, change, message) {
+  if (!canEdit(trip)) { render(); showToast('Questa spesa non è più modificabile.'); return; }
+  commit(change, message);
+}
+const deleteTrip = trip => commit(() => { state.trips = state.trips.filter(t => t.id !== trip.id); }, 'Spesa eliminata');
+function editTripProduct(trip, product) {
+  openProduct({ title: 'Modifica prodotto', name: product.name, cents: product.cents, deleteLabel: 'Togli dalla spesa',
+    save: (name, cents) => changeTrip(trip, () => { product.name = name; product.cents = cents; }),
+    remove: () => {
+      if (trip.items.length === 1) {
+        ask('Eliminare questa spesa?', 'È l’ultimo prodotto rimasto: se lo togli, viene eliminata tutta la spesa.', 'Elimina', true, () => deleteTrip(trip));
+        return;
+      }
+      changeTrip(trip, () => { const i = trip.items.indexOf(product); if (i >= 0) trip.items.splice(i, 1); }, 'Prodotto tolto dalla spesa');
+    } });
+}
+function addTripProduct(trip) {
+  openProduct({ title: 'Aggiungi prodotto', name: '', cents: null, focus: 'nameInput',
+    save: (name, cents) => changeTrip(trip, () => { trip.items.push({ name, cents }); }) });
+}
+function editStore(trip) {
+  hideToast();
+  storeTrip = trip;
+  $('editStore').value = trip.store;
+  $('storeDlg').showModal();
+}
+$('storeForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const store = $('editStore').value.trim();
+  $('storeDlg').close();
+  changeTrip(storeTrip, () => { storeTrip.store = store; });
+});
 
 /* ---------- chiusura spesa ---------- */
 $('closeBtn').onclick = () => {
@@ -526,9 +717,19 @@ $('importBackup').onclick = () => { $('importFile').value = ''; $('importFile').
 $('importFile').onchange = e => { if (e.target.files[0]) importBackup(e.target.files[0]); };
 
 /* ---------- avvio ---------- */
-window.addEventListener('storage', e => { if (e.key === KEY) { load(); hideToast(); render(); } });
+window.addEventListener('storage', e => { if (e.key === KEY) { document.querySelectorAll('dialog[open]').forEach(d => d.close()); load(); hideToast(); render(); } });
+// riaprendo l'app: scadenze e data del messaggio aggiornate
+document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+$('sendList').addEventListener('click', e => { if (state.items.length) e.currentTarget.href = waUrl(listMessage()); });
 load();
 render();
+
+// app installabile: copia sul telefono per l'uso senza internet,
+// e richiesta di non cancellare i dati quando lo spazio scarseggia
+if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
 // se la pagina pubblicata viene aggiornata, non perdere ciò che si stava scrivendo
 const hot = window.claude && window.claude.hot;
