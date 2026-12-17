@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>La spesa di mamma</title>
+<title>Spesa</title>
 <meta name="claude:search" content="Lista della spesa in italiano con il prezzo di ogni prodotto. Si spuntano i prodotti presi, si chiude la spesa e si vede nello storico il totale speso. I dati restano nel browser del telefono.">
 <meta name="theme-color" content="#14532d">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1256,7 +1256,7 @@ const claudeDownloads = window.claude && window.claude.use ? window.claude.use('
 const pad = n => String(n).padStart(2, '0');
 function exportBackup() {
   const d = new Date();
-  const filename = 'spesa-mamma-backup-' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '.json';
+  const filename = 'spesa-backup-' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '.json';
   const data = JSON.stringify(state, null, 2);
   if (claudeDownloads) {
     const failed = () => showToast('Qui non riesco a salvare il file. Apri l’app nel browser.');
