@@ -250,11 +250,11 @@ dialog.sheet{margin:auto auto 0;width:100%;max-width:560px;max-height:min(85%,ca
 html.kb dialog.sheet{margin-bottom:10px;width:calc(100% - 20px);max-height:calc(var(--vh) - 20px);border-radius:22px;padding-bottom:12px}
 #pickTitle{margin:0 0 10px;font-size:20px}
 .opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.opts[data-kind="priceCent"],.opts[data-kind="catSelect"]{grid-template-columns:repeat(3,1fr)}
+.opts[data-kind="priceCent"],.opts:is([data-kind="catSelect"],[data-kind="limCat"]){grid-template-columns:repeat(3,1fr)}
 .opt{min-height:52px;padding:4px 6px;font:inherit;font-size:19px;font-weight:700;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px}
-.opts[data-kind="catSelect"] .opt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:82px;font-size:13px;line-height:1.2}
-.opts[data-kind="catSelect"] .opt i{font-style:normal;font-size:28px}
-.opts[data-kind="catSelect"] .opt:first-child{grid-column:1/-1;flex-direction:row;gap:10px;min-height:56px;font-size:16px}
+.opts:is([data-kind="catSelect"],[data-kind="limCat"]) .opt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:82px;font-size:13px;line-height:1.2}
+.opts:is([data-kind="catSelect"],[data-kind="limCat"]) .opt i{font-style:normal;font-size:28px}
+.opts:is([data-kind="catSelect"],[data-kind="limCat"]) .opt:first-child{grid-column:1/-1;flex-direction:row;gap:10px;min-height:56px;font-size:16px}
 .opt[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
 
 /* ---- limiti: riga per impostarli, nome toccabile ---- */
@@ -303,6 +303,39 @@ html.kb dialog.sheet{margin-bottom:10px;width:calc(100% - 20px);max-height:calc(
 .row-sub{display:block;font-weight:400;font-size:13px;color:var(--muted)}
 .row.add{color:var(--accent-dark);font-weight:700}
 .banner-btn{margin-left:8px;padding:2px 10px;border-radius:999px;border:1.5px solid currentColor;background:none;font-size:12px;font-weight:700}
+/* ---- comprati spesso ---- */
+.freq{margin:2px 2px 0}
+.freq .fl{font-size:13px;font-weight:700;color:var(--muted);margin:6px 2px 0}
+.freq .fr{display:flex;gap:8px;overflow-x:auto;padding:5px 2px 7px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.freq .fr::-webkit-scrollbar{display:none}
+.freq .fr button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--accent);background:var(--card);color:var(--accent-dark);font-size:16px;font-weight:700;white-space:nowrap}
+/* ---- quantità ---- */
+.qtyrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.qtyrow label{margin:0;font-size:14px}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--accent);background:var(--card);color:var(--accent-dark);font-size:24px;font-weight:800;line-height:1;padding:0}
+.stepper input{width:58px;min-width:0;min-height:44px;padding:4px 6px;text-align:center;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.qtotal{margin:8px 2px 0;font-size:14px;font-weight:700;color:var(--accent-dark)}
+.qty{font-weight:800;color:var(--accent-dark);white-space:nowrap;margin-left:6px}
+/* ---- promemoria backup ---- */
+.bk{margin:8px 2px 2px;padding:12px;border:2px solid var(--accent);border-radius:16px;background:var(--accent-soft)}
+.bk b{display:block;font-size:17px}
+.bk p{margin:4px 0 8px;font-size:15px}
+.bk .bkrow{display:flex;gap:8px}
+.bk .btn{flex:1;min-height:46px;font-size:16px;padding:6px 8px}
+.bscope{margin:2px 0 0;font-size:14px;color:var(--muted)}
+/* v8: lista ricevuta, esportazioni */
+#shareDlg[open]{display:flex;flex-direction:column}
+#shareDlg .sub{margin:0 0 6px;color:var(--muted);font-size:15px}
+#shareRows{flex:1;min-height:0;overflow-y:auto;display:grid;gap:4px;margin:4px 0 6px}
+.srow{display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:17px}
+.srow input{flex:none;width:24px;height:24px;accent-color:var(--accent)}
+.srow .sname{flex:1;min-width:0;overflow-wrap:anywhere}
+.srow small{display:block;font-size:13px;color:var(--muted)}
+.srow .qty{margin-left:6px}
+.srow.off{opacity:.62}
+.tripx{display:flex;gap:8px;margin-top:8px}
+.tripx .btn{flex:1;min-height:44px;font-size:15px;padding:4px 8px}
 </style>
 </head>
 <body data-screen="list">
@@ -330,6 +363,11 @@ html.kb dialog.sheet{margin-bottom:10px;width:calc(100% - 20px);max-height:calc(
 
 <main id="main">
   <section id="viewList" aria-label="Spesa in Corso">
+    <div class="bk" id="bkBox" hidden>
+      <b>Salva una copia dei tuoi dati</b>
+      <p id="bkText" aria-live="polite"></p>
+      <div class="bkrow"><button type="button" class="btn primary" id="bkDo">Salva backup</button><button type="button" class="btn" id="bkLater">Più tardi</button></div>
+    </div>
     <form class="card" id="addForm" autocomplete="off" novalidate>
       <div class="add-row">
         <input id="newName" type="text" maxlength="60" enterkeyhint="done" placeholder="Prodotto" aria-label="Nome prodotto">
@@ -339,6 +377,7 @@ html.kb dialog.sheet{margin-bottom:10px;width:calc(100% - 20px);max-height:calc(
       <button type="button" class="chip" id="lastAdd" hidden></button>
       <p class="error" id="addError" role="alert" hidden></p>
     </form>
+    <div class="freq" id="freq" hidden><div class="fl">Comprati spesso</div><div class="fr" id="freqRow"></div></div>
     <ul class="items" id="itemList"></ul>
     <p class="empty" id="emptyList">La lista è vuota.<br>Scrivi il primo prodotto qui sopra.</p>
   </section>
@@ -373,14 +412,23 @@ html.kb dialog.sheet{margin-bottom:10px;width:calc(100% - 20px);max-height:calc(
       <div class="theme-head"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></span><span class="row-label">Tema</span></div>
       <div class="seg" role="group" aria-label="Tema"><button type="button" data-theme-set="auto">Automatico</button><button type="button" data-theme-set="light">Chiaro</button><button type="button" data-theme-set="dark">Scuro</button></div>
       <button type="button" class="row" role="switch" aria-checked="true" data-pref="icons"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="8" cy="9" r="1.5"/></svg></span><span class="row-label">Icone dei prodotti</span><span class="switch" aria-hidden="true"></span></button>
+      <button type="button" class="row" role="switch" aria-checked="true" data-pref="wake"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></span><span class="row-label">Tieni lo schermo acceso<small class="row-sub">Resta acceso finché l’app è aperta. Usa più batteria.</small></span><span class="switch" aria-hidden="true"></span></button>
     </div>
     <h2>I tuoi dati</h2>
     <div class="card rows">
       <button type="button" class="row" id="exportBackup"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 15v5h14v-5"/></svg></span><span class="row-label">Esporta backup</span></button>
+      <button type="button" class="row" id="shareBackup" hidden><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></span><span class="row-label">Condividi backup<small class="row-sub">WhatsApp, Drive, e-mail…</small></span></button>
       <button type="button" class="row" id="importBackup"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M8 11l4 4 4-4M5 15v5h14v-5"/></svg></span><span class="row-label">Importa backup</span></button>
     </div>
     <input type="file" id="importFile" accept=".json,application/json,text/plain" hidden>
+    <p class="hint" id="bkLast"></p>
     <p class="hint">I dati stanno solo su questo telefono. Prima di cambiarlo, esporta il backup e portalo sul nuovo.</p>
+    <h2>Esportare le spese</h2>
+    <div class="card rows">
+      <button type="button" class="row" id="exportCsv"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg></span><span class="row-label">Esporta spese per Excel (CSV)<small class="row-sub">Tutte le spese, una riga per prodotto</small></span></button>
+      <button type="button" class="row" id="exportIcs"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></svg></span><span class="row-label">Esporta nel calendario<small class="row-sub">Ogni spesa diventa un evento nel suo giorno</small></span></button>
+    </div>
+    <p class="hint">Il file finisce nei Download. Il CSV si apre con Excel o Fogli Google; il file del calendario si apre con l’app del calendario, se il telefono lo permette.</p>
   </section>
 </main>
 
@@ -405,12 +453,14 @@ html.kb dialog.sheet{margin-bottom:10px;width:calc(100% - 20px);max-height:calc(
       <label for="nameInput">Nome</label>
       <input id="nameInput" type="text" maxlength="60" enterkeyhint="done" placeholder="Es. Burro">
     </div>
-    <label for="priceInput">Prezzo in € (se sono più pezzi, scrivi il totale)</label>
+    <div class="qtyrow"><label for="qtyInput">Quantità</label><div class="stepper"><button type="button" id="qtyMinus" aria-label="Una in meno">−</button><input id="qtyInput" type="text" inputmode="numeric" maxlength="2" enterkeyhint="done" value="1" autocomplete="off"><button type="button" id="qtyPlus" aria-label="Una in più">+</button></div></div>
+    <label for="priceInput" style="margin-top:10px">Prezzo di un pezzo, in €</label>
     <input id="priceInput" type="text" inputmode="decimal" maxlength="10" enterkeyhint="done" placeholder="0,00">
     <div class="pick">
       <div><label for="priceEuroBtn">Euro</label><button type="button" class="pk" id="priceEuroBtn" aria-haspopup="dialog"></button><select id="priceEuro" aria-label="Euro" aria-hidden="true" tabindex="-1"></select></div>
       <div><label for="priceCentBtn">Centesimi</label><button type="button" class="pk" id="priceCentBtn" aria-haspopup="dialog"></button><select id="priceCent" aria-label="Centesimi" aria-hidden="true" tabindex="-1"></select></div>
     </div>
+    <p class="qtotal" id="qtyTotal" hidden></p>
     <button type="button" class="chip" id="lastDlg" hidden></button>
     <div id="catWrap" hidden><label for="catSelectBtn">Reparto</label><div class="pick" style="grid-template-columns:1fr;margin-top:0"><button type="button" class="pk" id="catSelectBtn" aria-haspopup="dialog"></button><select id="catSelect" aria-label="Reparto" aria-hidden="true" tabindex="-1"></select></div></div>
     <p class="error" id="priceError" role="alert" hidden></p>
@@ -484,7 +534,9 @@ html.kb dialog.sheet{margin-bottom:10px;width:calc(100% - 20px);max-height:calc(
       <div><label for="newNameIn">Nome</label><input id="newNameIn" type="text" maxlength="20" enterkeyhint="next" placeholder="es. Natale"></div>
       <div><label for="newAmount">Importo €</label><input id="newAmount" type="text" inputmode="decimal" maxlength="10" enterkeyhint="done" placeholder="0,00"></div>
     </div>
-    <label for="whenSelectBtn">Quando vale</label>
+    <label for="limCatBtn" style="margin-top:8px">Cosa conta</label>
+    <div class="pick" style="grid-template-columns:1fr;margin-top:0"><button type="button" class="pk" id="limCatBtn" aria-haspopup="dialog"></button><select id="limCat" aria-label="Cosa conta" aria-hidden="true" tabindex="-1"></select></div>
+    <label for="whenSelectBtn" style="margin-top:8px">Quando vale</label>
     <div class="pick"><button type="button" class="pk" id="whenSelectBtn" aria-haspopup="dialog"></button><select id="whenSelect" aria-label="Quando vale" aria-hidden="true" tabindex="-1"><option value="month">Ogni mese</option><option value="week">Ogni settimana</option><option value="trip">Una sola spesa</option><option value="range">Tra due date</option></select></div>
     <p class="why" id="newWhy"></p>
     <div class="dd" id="newDates" hidden>
@@ -509,6 +561,14 @@ html.kb dialog.sheet{margin-bottom:10px;width:calc(100% - 20px);max-height:calc(
   </form>
 </dialog>
 
+<dialog id="shareDlg" class="sheet" aria-labelledby="shareTitle">
+  <h3 id="shareTitle" tabindex="-1" autofocus>Lista ricevuta</h3>
+  <p class="sub" id="shareSub"></p>
+  <div id="shareRows"></div>
+  <button class="btn primary wide" id="shareAdd" type="button">Aggiungi</button>
+  <button class="btn wide" type="button" data-close>Annulla</button>
+</dialog>
+
 <dialog id="askDlg" aria-labelledby="askTitle">
   <h3 id="askTitle" tabindex="-1" autofocus></h3>
   <p id="askText"></p>
@@ -528,7 +588,7 @@ const PEN_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" str
 const LOCK_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const $ = id => document.getElementById(id);
 const noLimits = () => ({ week: null, month: null, tripMax: null, tripMin: null });
-const defaultPrefs = () => ({ theme: 'auto', icons: true, doneLast: true, vibrate: true, confetti: true, shown: 'auto', hideHint: false });
+const defaultPrefs = () => ({ theme: 'auto', icons: true, doneLast: true, vibrate: true, confetti: true, wake: false, shown: 'auto', hideHint: false });
 const MAX_CUSTOM = 8;
 const RESERVED = ['auto', 'week', 'month', 'tripMax'];
 // reparti (per il grafico) e icona del singolo prodotto, indovinati dal nome
@@ -587,12 +647,84 @@ const WORDS = new Map();
 const ALL = Object.entries(PRODUCTS).flatMap(([cat, list]) => list.flatMap(([icon, words]) => words.split(' ').map(w => [w, { cat, icon }])));
 for (const [w, v] of ALL) if (!WORDS.has(w)) WORDS.set(w, v);
 for (const [w, v] of ALL) for (const x of plurals(w)) if (!WORDS.has(x)) WORDS.set(x, v);
+// versione 7: parole aggiunte o spostate di reparto (valgono più di quelle di base)
+const EXTRA = {
+  frutta: [["🥗", "barbabietola topinambur germoglio"], ["🥬", "erbetta"], ["🫘", "fava"], ["🍎", "melograno nespola litchi"], ["🌿", "maggiorana"], ["🍊", "tarocco"], ["🥬", "cardo cime agretti puntarelle tarassaco borragine ortica iceberg pastinaca scorzonera"], ["🫛", "taccola bacello"], ["🍋", "bergamotto"], ["🍒", "physalis guava maracuja pitaya mirabella cranberry"], ["🥬", "crescione"], ["🍊", "pomelo"], ["🍑", "nocepesca"]],
+  latticini: [["🧀", "caprino primosale squacquerone"], ["🧀", "camembert quartirolo raclette gruviera gruyere edam gouda cheddar fontal montasio castelmagno toma tomino bocconcini ciliegine"], ["🧀", "quark skyr belpaese"], ["🧀", "stracciatella"], ["🥚", "albume"], ["🧀", "cacioricotta"], ["🥛", "parmalat granarolo galbani vallelata yomo muller danone activia yoplait fage zymil sterilgarda biraghi polenghi kraft jocca exquisa president nanni"], ["🍮", "danette dessert fruttolo mousse besciamella"]],
+  carne: [["🥩", "costina fegato ossobuco roast roastbeef cotechino zampone stinco fesa girello controfiletto filetto tagliata trippa braciola spiedino"], ["🥩", "involtino"], ["🐟", "cernia rombo dentice ombrina pescespada spada pescatrice anguilla aringa cefalo moscardino seppiolina gamberone"], ["🍗", "anatra oca faraona cappone"], ["🥩", "cinghiale capriolo cavallo capretto porchetta lardo nduja soppressata salamino coppa carpaccio tartare arrosticino cheeseburger"], ["🥩", "bollito lingua"], ["🐟", "sarda"], ["🥩", "fiorentina petto"], ["🦪", "cannolicchio"], ["🥩", "abbacchio scottona tomahawk stoccafisso"], ["🦪", "tellina"], ["🍗", "aia fileni amadori"], ["🥓", "rovagnati beretta citterio vismara fiorucci levoni golfera wuber wudy"], ["🥩", "steak bistecchina"], ["🍗", "cordon"], ["🥩", "svizzera culatello bondiola finocchiona ciccioli zampetto"]],
+  pane: [["🧁", "tortina ciambellone savoiardo michetta sfogliatina sfogliatella maritozzo bigne pasticcino"], ["🥐", "cannolo"], ["🍰", "strudel tiramisu cheesecake sacher millefoglie profiterole zeppola struffolo cassata baba pastiera castagnole frittella chiacchiera torrone ricciarello panforte"], ["🍪", "pavesini amaretti pasticciotto digestive oreo gocciole abbracci baiocchi macine pangoccioli tarallucci"], ["🥯", "bagel"], ["🥐", "danese girella"], ["🫓", "pita wrap"], ["🍪", "tegolino"], ["🍰", "pangiallo"], ["🍪", "ringo"], ["🍪", "mulino brioss ferrero kinder loacker pavesi doria gentilini pandistelle saiwa balocco motta alemagna bauli plasmon"], ["🍫", "rocher raffaello baci perugina lindt milka novi toblerone ritter"], ["🍬", "haribo chupa mentos tictac vigorsol daygum orbit fruittella"], ["🍰", "dolcetto pasticceria"], ["🍫", "tronky fiesta duplo bueno mikado cuoricini girotondo"], ["🍪", "krumiri brutti baci lecca confetto ricciarelli"]],
+  dispensa: [["🍝", "pastina tagliolini pappardelle cannelloni conchiglie ditalini paccheri strozzapreti trofie gnocchetti vermicelli spaghettoni fettuccine capellini tortelloni cappelletti agnolotti noodles ramen udon"], ["🥣", "flakes granola snack crackers"], ["🧂", "origano vanillina vaniglia curry paprika zafferano cumino coriandolo curcuma ginepro bicarbonato"], ["🫙", "capperi giardiniera"], ["🍫", "cacao"], ["🍿", "popcorn"], ["🍇", "uvetta"], ["🌱", "semi chia quinoa bulgur polenta miglio amaranto tahina hummus"], ["🍬", "dolcificante stevia"], ["🌾", "amido maizena fecola pangrattato panko"], ["🍟", "pringles fonzies"], ["☕", "lavazza nespresso illy kimbo segafredo borbone vergnano decaffeinato"], ["🥫", "ragu sughi bolognese"], ["🍝", "maniche mezzemaniche calamarata bavette mafalde busiate fregola casarecce gemelli rotelle sedani farfalline stelline anellini tubetti fusilloni radiatori pennoni lumache pizzoccheri bigoli"], ["🧂", "garofano"], ["🍫", "spalmabile"], ["🥒", "cetriolino"], ["🐟", "tonno"], ["🌶️", "tabasco wasabi teriyaki sriracha worcester harissa tamarindo mostarda"], ["🍮", "gelatina agar"], ["🍘", "gallette"], ["🍶", "balsamico"], ["🌱", "tofu seitan tempeh"], ["🍝", "sedanino"], ["🫘", "soia"], ["🍬", "zuccherino canditi granella"], ["🥜", "pinolo goji"], ["🥣", "porridge fibre ovomaltina"], ["🌱", "ginseng"], ["🧂", "colorante paprica"], ["🥫", "bonduelle"], ["🍇", "medjool"], ["🍝", "barilla divella voiello rummo garofalo cous"], ["🥫", "buitoni mutti cirio valfrutta sacla ponti heinz calve"], ["🫒", "bertolli carapelli monini sasso"], ["🧂", "knorr maggi paneangeli cameo"], ["🍯", "rigoni zuegg"], ["🥣", "kellogg kelloggs nesquik galbusera"], ["🫙", "carciofino"], ["🌱", "tahin"], ["🥫", "proteico"]],
+  bevande: [["🥤", "cedrata limonata tonica schweppes pepsi spuma gatorade powerade estathe lipton nestea crodino sanbitter lemonsoda oransoda"], ["⚡", "energy drink redbull bull monster"], ["🍷", "lambrusco chianti barolo chardonnay merlot montepulciano sangiovese primitivo barbera nebbiolo vermentino soave valpolicella lugana franciacorta"], ["🍺", "peroni ichnusa moretti heineken menabrea"], ["🍸", "aperol campari vermouth bitter martini cynar negroni fernet"], ["🥃", "brandy cognac tequila amaretto baileys sambuca averna montenegro jagermeister marsala porto"], ["💧", "pellegrino levissima ferrarelle sanbenedetto"], ["🥤", "sciroppo soda seltz"], ["🍷", "pinot"], ["🥤", "ginger tonic"], ["🥂", "bollicine sidro kombucha"], ["🥤", "bevanda"], ["🍹", "mojito daiquiri margarita caipirinha caipiroska calvados sherry madeira rhum bourbon sake nocino mirto ratafia"], ["💧", "rocchetta uliveto boario nepi sangemini fiuggi recoaro norda bonaqua benedetto"], ["🧃", "tropicana pago derby"], ["🍺", "becks tennent budweiser guinness paulaner leffe franziskaner warsteiner tuborg carlsberg kronenbourg artois"], ["🍷", "moscato passito brachetto malvasia falanghina fiano aglianico negroamaro cannonau trebbiano verdicchio gewurztraminer pigato vernaccia sangria vinsanto"], ["🥤", "gazzosa smoothie"], ["🍷", "bianco rosso rosato"], ["🍷", "vinello lambrusco"]],
+  surgelati: [["🍗", "nuggets sofficini"], ["🍟", "crocchetta"], ["🍨", "algida magnum findus orogel"], ["🍟", "prefritto"], ["🍨", "semifreddo"], ["🍨", "cucciolone viennetta calippo"], ["🍟", "mccain"], ["🍨", "sammontana bofrost"]],
+  casa: [["🧴", "ammoniaca brillantante svelto dixan lucidante napisan finish lysoform vim swiffer vileda disincrostante"], ["🧽", "panno straccio strofinaccio spazzolone scopino"], ["🪒", "barba schiuma dopobarba"], ["🧴", "nivea pantene garnier gillette mentadent listerine borotalco bagnodoccia docciaschiuma talco idratante"], ["🪥", "colgate"], ["👶", "pampers huggies"], ["🧻", "dischetto cotone cotton fioc ovatta garza"], ["🧴", "pulitore spray multiuso sgrassante sgrassatori burrocacao"], ["🚽", "wc"], ["🧻", "rotolo"], ["🧴", "smacchiatore igienizzante antitarme lavapavimenti lavavetri alcol alcool"], ["🧹", "spazzola gruccia appendiabiti cestino"], ["💊", "mascherina siringa termometro"], ["🧴", "capelli tinta lacca ceretta depilatorio smalto acetone"], ["🌸", "slip proteggislip"], ["🪮", "pettine"], ["🧴", "amuchina glassex"], ["🧴", "cif viakal calgon domestos harpic duck pril fairy dash omino chanteclair smac bref glade ambipur airwick soflan lenor vernel coccolino rexona badedas johnson felce"], ["🌸", "lines tampax always tena"], ["🧻", "kleenex foxy"], ["🧽", "spontex scotchbrite domopak cuki bacchi reynolds"], ["🦟", "zampirone antizanzara"], ["🍼", "ciuccio tettarella succhietto"]],
+  altro: [["🖊️", "pennarello evidenziatore cancelleria"], ["✉️", "cartolina francobollo busta"], ["🐶", "croccantini"], ["🧦", "calza calzino forbice"], ["🐱", "whiskas friskies felix gourmet kitekat sheba dreamies"], ["🐶", "pedigree chappi frolic cesar purina canin"], ["🚬", "marlboro camel winston chesterfield"], ["🕯️", "lumino"], ["📓", "blocco block"]]
+};
+{
+  const X = new Map();
+  for (const [cat, list] of Object.entries(EXTRA)) for (const [icon, words] of list) for (const w of words.split(' ')) {
+    if (!X.has(w)) X.set(w, { cat, icon });
+    for (const x of plurals(w)) if (!X.has(x)) X.set(x, { cat, icon });
+  }
+  for (const [w, v] of X) WORDS.set(w, v);
+}
+// frasi che decidono da sole: contano più delle singole parole
+const PHRASES = [
+  [/\b(burro|crema) (di |d )?(arachid|nocciol|mandorl|anacard|pistacch)/, "dispensa", "🥜"],
+  [/\b(rio mare|riomare|mareblu|nostromo|asdomar|callipo)\b/, "dispensa", "🥫"],
+  [/\b(te|the|tea)\b.*\b(freddo|bottiglia|bottiglie|lattina|lattine)\b|\bice ?te(a|e)?\b/, "bevande", "🥤"],
+  [/\b(auto|motore|moto|benzina|gasolio|tergicristall\w*)\b/, "altro", "🚗"],
+  [/\bpenn[ae]\b.*\b(sfera|biro|stilografic\w*|colorat\w*|pennarell\w*)\b/, "altro", "🖊️"],
+  [/\bcrema\b.*\b(mani|viso|corpo|piedi|idratante|antirughe|notte|giorno|solare)\b/, "casa", "🧴"],
+  [/\blatte (detergente|corpo|solare)\b/, "casa", "🧴"],
+  [/\bacqua (ossigenata|distillata)\b/, "casa", "🧴"],
+  [/\btonno\b.*\b(fresco|trancio|tranci|fetta|fette|filetto|filetti)\b/, "carne", "🐟"],
+  [/\b(te|the)\b.*\b(limone|pesca)\b/, "bevande", "🥤"],
+  [/\bpre ?fritt\w*/, "surgelati", "🍟"],
+  [/\bolio\b.*\b(corpo|massaggio|capelli|bagno|solare)\b/, "casa", "🧴"],
+  [/\b(origano|maggiorana|timo|salvia|rosmarino|basilico|menta|prezzemolo)\b.*\bfresc\w*/, "frutta", "🌿"],
+  [/\bfiocchi di latte\b|\bbel ?paese\b/, "latticini", "🧀"],
+  [/\btonno rosso\b/, "carne", "🐟"],
+  [/\blatte (di )?cocco\b/, "dispensa", "🥥"],
+  [/\bsciroppo\b.*\b(acero|agave|zucchero|riso)\b/, "dispensa", "🍯"],
+  [/\bimpanat\w*/, "surgelati", "🍤"],
+  [/\bolio\b.*\bmobili\b/, "casa", "🧴"],
+  [/\b(igieniz|smacch|sgrass|lucid|brill|disinfett|disincrost|anticalc|deodor|ammorbid|profumat|lavapav|lavavetr)\w*/, "casa", "🧴"],
+  [/\bfior\w* di (zucca|zucchin\w*)\b/, "frutta", "🌼"],
+  [/\bgocce\b.*\bcioccolat\w*|\baromi\b.*\b(dolci|torta|torte)\b/, "dispensa", "🍫"],
+  [/\bfondo (bruno|di)\b/, "dispensa", "🥫"],
+  [/\bnoce di (vitello|manzo|maiale)\b/, "carne", "🥩"],
+  [/\b(scaglie|farina|burro|olio) di cocco\b|\bcocco rap\w*/, "dispensa", "🥥"],
+  [/\berbe (di|della) provenza\b/, "dispensa", "🌿"],
+  [/\bmais per popcorn\b/, "dispensa", "🍿"],
+  [/\bsalti in padella\b|\bmc ?cain\b/, "surgelati", "🍟"],
+  [/\bspecial k\b/, "dispensa", "🥣"],
+  [/\btonno\b.*\b(steak|bistecca)\b/, "carne", "🐟"],
+  [/\b(quattro|4) salti\b/, "surgelati", "🍟"],
+  [/\b(fagiol\w*|ceci|lenticchie|piselli|fave)\b.*\bfresch\w*/, "frutta", "🫛"],
+  [/\b(tranci?|trancio)\b.*\btonno\b/, "carne", "🐟"],
+  [/\bmais dolce\b/, "dispensa", "🌽"],
+  [/\b(cioccolat\w*|cacao)\b.*\bpolvere\b/, "dispensa", "🍫"],
+  [/\bmastro ?lindo\b/, "casa", "🧴"],
+  [/\bbocconcini\b.*\b(pollo|tacchino|maiale|vitello|manzo)\b/, "carne", "🍗"],
+  [/\bolio\b.*\b(macchina|auto)\b/, "altro", "🚗"],
+  [/\bfett\w+ (di )?(formaggio|emmental|provolone|sottilett\w*)\b/, "latticini", "🧀"],
+  [/\bnero d ?avola\b/, "bevande", "🍷"],
+  [/\bsoda caustica\b/, "casa", "🧴"],
+  [/\b(crema|pate)\b.*\b(carciofi|olive|funghi|tartufo|peperoni|melanzane|noci|nocciole|pistacchi)\b/, "dispensa", "🥫"]
+];
+// "in scatola", "sott'olio", "secchi"…: sono prodotti da dispensa anche se la prima parola è un frutto o una carne
+const MARKER = new Set("scatola scatolame scatoletta barattolo sott sottolio sottaceto secco secca secchi secche sciroppata essiccato essiccati essiccata disidratato conserva polvere solubile istantaneo liofilizzato trifolato trifolati trifolata disidratata disidratate disidratati disidratato essiccate sciroppate sciroppati sciroppato candito candita canditi candite".split(' '));
+// tagli di carne: se c'è anche l'animale ("petto di pollo") l'icona è quella dell'animale
+const CUTS = new Set('petto filetto fesa fettina bistecca costata tagliata girello controfiletto arrosto spezzatino scaloppina cotoletta macinato trita braciola involtino spiedino cime granella'.split(' ').flatMap(w => [w, ...plurals(w)]));
 const catById = id => CATS.find(c => c.id === id);
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/\s+/g, ' ');
 const STOP = new Set('di da del dello della dei degli delle al allo alla ai agli alle con senza per in su il lo la i gli le un uno una e o ed a'.split(' '));
 // queste parole decidono anche se non sono le prime
 const STRONG = new Set('detersivo detergente sapone shampoo dentifricio igienica ammorbidente candeggina bagnoschiuma lavastoviglie solare viso spazzatura immondizia regalo gelato surgelato surgelata ghiacciolo cane gatto lettiera sfoglia frolla'
   .split(' ').flatMap(w => [w, ...plurals(w)]));
+for (const w of "pelati passata concentrato svelto dixan finish pampers colgate findus algida orogel wc bonduelle medjool nestea estathe popcorn mccain".split(' ')) { STRONG.add(w); for (const x of plurals(w)) STRONG.add(x); }
+// marchi dei surgelati: decidono anche se non sono la prima parola
+const SURG = new Set("findus algida orogel".split(' '));
 // un errore di battitura: una lettera in più, in meno o diversa
 function near(a, b) {
   if (Math.abs(a.length - b.length) > 1) return false;
@@ -601,11 +733,20 @@ function near(a, b) {
   if (a.length === b.length) return a.slice(i + 1) === b.slice(i + 1);
   return a.length > b.length ? a.slice(i + 1) === b.slice(i) : a.slice(i) === b.slice(i + 1);
 }
+// il risultato si ricorda per nome (il dizionario non cambia mai)
+const GC = new Map();
 function guess(name) {
-  const words = norm(name).split(/[^a-z]+/).filter(w => w && !STOP.has(w));
+  let r = GC.get(name);
+  if (!r) { if (GC.size > 2000) GC.clear(); GC.set(name, r = guessRaw(name)); }
+  return r;
+}
+function guessRaw(name) {
+  const text = norm(name).replace(/[^a-z]+/g, ' ').trim();
+  for (const [re, cat, icon] of PHRASES) if (re.test(text)) return { cat, icon };
+  const words = text.split(' ').filter(w => w && !STOP.has(w));
   const strong = words.find(w => STRONG.has(w) && WORDS.has(w));
-  if (strong && strong.startsWith('surgelat')) {
-    const food = words.find(w => WORDS.has(w) && !STRONG.has(w));
+  if (strong && (strong.startsWith('surgelat') || SURG.has(strong))) {
+    const food = words.find(w => WORDS.has(w) && !STRONG.has(w) && !CUTS.has(w)) || words.find(w => WORDS.has(w) && !STRONG.has(w));
     return { cat: 'surgelati', icon: food ? WORDS.get(food).icon : '🧊' };
   }
   let word = strong || words.find(w => WORDS.has(w));
@@ -614,14 +755,35 @@ function guess(name) {
     word = [...WORDS.keys()].find(k => k.length > 4 && near(w, k));
     if (word) break;
   }
-  return word ? WORDS.get(word) : { cat: 'altro', icon: '' };
+  if (!word) for (const w of words) {
+    if (w.length < 7) continue;
+    word = [...WORDS.keys()].find(k => k.length > 5 && w.startsWith(k.slice(0, -1)));
+    if (word) break;
+  }
+  let r = word ? WORDS.get(word) : { cat: 'altro', icon: '' };
+  if (word && CUTS.has(word)) { const alt = words.find(w => w !== word && !CUTS.has(w) && WORDS.has(w) && WORDS.get(w).cat === r.cat); if (alt) r = WORDS.get(alt); }
+  if (['frutta', 'carne', 'latticini', 'altro'].includes(r.cat) && words.some(w => MARKER.has(w))) return { cat: 'dispensa', icon: r.icon };
+  return r;
 }
 const guessCat = name => guess(name).cat;
+// il reparto scelto a mano per un prodotto vale anche per gli altri con lo stesso nome (vale l'ultimo scelto)
+let learned = null, learnedFor = null;
+function learnedMap() {
+  if (learned && learnedFor === state) return learned;
+  learned = new Map(); learnedFor = state;
+  const put = p => { if (p && p.cat && p.name) learned.set(norm(p.name), p.cat); };
+  // dal viaggio più vecchio al più recente, poi la lista: l'ultimo che scrive vince
+  for (const t of [...state.trips].sort((a, b) => Date.parse(a.date) - Date.parse(b.date))) for (const p of t.items) put(p);
+  for (const p of state.items) put(p);
+  return learned;
+}
+const learnedCat = name => learnedMap().get(norm(name));
+const autoCat = name => learnedCat(name) || guessCat(name);
 // se il reparto è stato corretto a mano, vale l'icona del reparto scelto
-const iconOf = p => { const g = guess(p.name); return p.cat && p.cat !== g.cat ? catById(p.cat).icon : g.icon || '🛍️'; };
+const iconOf = p => { const g = guess(p.name); const c = p.cat || learnedCat(p.name); return c && c !== g.cat ? catById(c).icon : g.icon || '🛍️'; };
 // chi scrive il nome iniziando con un'emoji ha già scelto la sua
 const ownIcon = name => /^\p{Extended_Pictographic}/u.test(name.trim());
-const catOf = p => catById(p.cat || guessCat(p.name));
+const catOf = p => catById(p.cat || autoCat(p.name));
 let state = { v: 1, items: [], trips: [], limits: noLimits(), custom: [], prefs: defaultPrefs() };
 let dialogActions = null;
 let storeTrip = null;
@@ -630,7 +792,12 @@ let undoSnapshot = null;
 
 /* ---------- soldi: sempre in centesimi interi ---------- */
 const fmt = c => '€ ' + (c / 100).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const sum = items => items.reduce((a, i) => a + (i.cents || 0), 0);
+// quantità: il prezzo salvato è quello di un pezzo; senza quantità vale 1 (anche per i dati vecchi)
+const qtyOf = p => p.qty > 1 ? p.qty : 1;
+const lineCents = p => p.cents === null ? null : p.cents * qtyOf(p);
+const sum = items => items.reduce((a, i) => a + (lineCents(i) || 0), 0);
+// somma solo i prodotti di un reparto (cat vuoto = tutti)
+const sumIn = (items, cat) => cat ? items.reduce((a, p) => a + (catOf(p).id === cat ? (lineCents(p) || 0) : 0), 0) : sum(items);
 // null = vuoto, undefined = non valido
 function parsePrice(text) {
   let s = text.replace(/[€\s]/g, '');
@@ -647,6 +814,7 @@ const cleanCents = c => Number.isInteger(c) && c >= 0 && c <= MAX_CENTS ? c : nu
 function cleanProduct(p) {
   if (typeof p.name !== 'string' || !p.name) throw new Error('nome');
   const out = { name: p.name.slice(0, 60), cents: cleanCents(p.cents) };
+  if (Number.isInteger(p.qty) && p.qty > 1 && p.qty <= 99) out.qty = p.qty;
   if (catById(p.cat)) out.cat = p.cat;
   return out;
 }
@@ -659,7 +827,7 @@ function cleanLimits(l) {
 function cleanPrefs(p) {
   const out = defaultPrefs();
   if (p && ['auto', 'light', 'dark'].includes(p.theme)) out.theme = p.theme;
-  for (const k of ['icons', 'doneLast', 'vibrate', 'confetti', 'hideHint']) if (p && typeof p[k] === 'boolean') out[k] = p[k];
+  for (const k of ['icons', 'doneLast', 'vibrate', 'confetti', 'wake', 'hideHint']) if (p && typeof p[k] === 'boolean') out[k] = p[k];
   if (p && typeof p.shown === 'string' && /^[\w-]{1,24}$/.test(p.shown)) out.shown = p.shown;
   return out;
 }
@@ -680,6 +848,7 @@ function cleanCustom(list) {
     let id = String(c.id || '').replace(/[^\w-]/g, '').slice(0, 24);
     if (!id || RESERVED.includes(id) || out.some(o => o.id === id)) id = uid();
     const item = { id, name, cents, mode: c.mode };
+    if (typeof c.cat === 'string' && CATS.some(k => k.id === c.cat)) item.cat = c.cat;
     if (c.mode === 'range') {
       if (!isDay(c.from) || !isDay(c.to) || c.from > c.to) continue;
       item.from = c.from;
@@ -726,6 +895,7 @@ function load() {
   warnStorage('I dati salvati non erano leggibili: ne ho messo da parte una copia e sono ripartito da zero.');
 }
 function save() {
+  learned = null;
   try { localStorage.setItem(KEY, JSON.stringify(state)); }
   catch (e) { warnStorage(NO_SAVE); }
 }
@@ -795,9 +965,9 @@ function renderList() {
     box.setAttribute('aria-hidden', 'true');
     check.append(box, label('name', item));
     check.onclick = () => { const taking = !item.done; commit(() => { item.done = taking; }); if (taking) onTaken(); };
-    const price = el('button', 'price' + (item.cents === null ? ' missing' : ''), fmt(item.cents || 0));
+    const price = el('button', 'price' + (item.cents === null ? ' missing' : ''), fmt(lineCents(item) || 0));
     price.type = 'button';
-    price.setAttribute('aria-label', 'Prezzo di ' + item.name + ': ' + fmt(item.cents || 0) + '. Modifica');
+    price.setAttribute('aria-label', 'Prezzo di ' + item.name + ': ' + fmt(lineCents(item) || 0) + (qtyOf(item) > 1 && item.cents !== null ? ' (' + qtyOf(item) + ' pezzi da ' + fmt(item.cents) + ')' : '') + '. Modifica');
     price.onclick = () => openPrice(item);
     li.append(check, price, penButton('Modifica ' + item.name, () => openEdit(item)));
     return li;
@@ -821,7 +991,7 @@ function whatsappLink(trip) {
     '*Spesa di ' + day + '*',
     'Negozio: ' + (trip.store || 'non indicato'),
     '',
-    ...trip.items.map(p => '• ' + p.name + ': ' + (p.cents === null ? 'prezzo non inserito' : fmt(p.cents))),
+    ...trip.items.map(p => '• ' + p.name + (qtyOf(p) > 1 ? ' ×' + qtyOf(p) : '') + ': ' + (p.cents === null ? 'prezzo non inserito' : fmt(lineCents(p)))),
     '',
     '*Totale: ' + fmt(sum(trip.items)) + '*'
   ].join('\n');
@@ -843,7 +1013,7 @@ function listMessage() {
   const priced = items.filter(i => i.cents !== null).length;
   const allPriced = priced === items.length;
   const withPrices = allPriced || (!done.length && priced > 0);
-  const row = mark => p => mark + ' ' + p.name + (withPrices && p.cents !== null ? ': ' + fmt(p.cents) : '');
+  const row = mark => p => mark + ' ' + p.name + (qtyOf(p) > 1 ? ' ×' + qtyOf(p) : '') + (withPrices && p.cents !== null ? ': ' + fmt(lineCents(p)) : '');
   const lines = ['*Lista della spesa*', new Date().toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' }), ''];
   if (done.length) {
     const todo = items.filter(i => !i.done);
@@ -899,7 +1069,7 @@ function renderHistory() {
     const ul = el('ul');
     ul.append(...trip.items.map(p => {
       const li = el('li');
-      li.append(label('pname', p), el('span', 'pprice', p.cents === null ? 'senza prezzo' : fmt(p.cents)));
+      li.append(label('pname', p), el('span', 'pprice', p.cents === null ? 'senza prezzo' : fmt(lineCents(p))));
       if (editable) li.append(penButton('Modifica ' + p.name, () => editTripProduct(trip, p)));
       return li;
     }));
@@ -920,12 +1090,17 @@ function renderHistory() {
       add.onclick = () => addTripProduct(trip);
       detail.append(add);
     }
-    detail.append(wa, del);
+    const x = el('div', 'tripx');
+    const xc = el('button', 'btn', 'Excel (CSV)'); xc.type = 'button'; xc.onclick = () => exportCsv([trip]);
+    const xi = el('button', 'btn', 'Calendario'); xi.type = 'button'; xi.onclick = () => exportIcs([trip]);
+    xc.setAttribute('aria-label', 'Esporta questa spesa per Excel'); xi.setAttribute('aria-label', 'Esporta questa spesa nel calendario');
+    x.append(xc, xi);
+    detail.append(wa, x, del);
     card.append(head, detail);
     return card;
   }));
 }
-function render() { applyTheme(); renderList(); renderHistory(); renderSpend(); renderSettings(); renderBudget(); renderProgress(); renderLastAdd(); if ($('budgetDlg').open) fillPanel(); }
+function render() { applyTheme(); renderList(); renderHistory(); renderSpend(); renderSettings(); renderBudget(); renderProgress(); renderLastAdd(); renderFreq(); renderBackup(); if ($('budgetDlg').open) fillPanel(); syncWake(); }
 
 function label(className, p) {
   const span = el('span', className);
@@ -935,6 +1110,7 @@ function label(className, p) {
     span.append(icon);
   }
   span.append(p.name);
+  if (qtyOf(p) > 1) span.append(el('b', 'qty', '×' + qtyOf(p)));
   return span;
 }
 
@@ -997,7 +1173,7 @@ function renderSpend() {
   for (const trip of state.trips) {
     const d = new Date(trip.date);
     if (d.getFullYear() !== now.getFullYear() || d.getMonth() !== now.getMonth()) continue;
-    for (const p of trip.items) if (p.cents) totals.set(catOf(p), (totals.get(catOf(p)) || 0) + p.cents);
+    for (const p of trip.items) if (p.cents) totals.set(catOf(p), (totals.get(catOf(p)) || 0) + lineCents(p));
   }
   const all = [...totals.values()].reduce((a, c) => a + c, 0);
   $('spendCard').hidden = !all;
@@ -1039,17 +1215,18 @@ function budget() {
   const L = state.limits;
   const done = state.items.filter(i => i.done);
   const cart = sum(done);
-  const spentIn = test => cart + state.trips.filter(test).reduce((a, t) => a + sum(t.items), 0);
+  const spentIn = (test, cat) => sumIn(done, cat) + state.trips.filter(test).reduce((a, t) => a + sumIn(t.items, cat), 0);
   const rows = [];
   const add = r => rows.push({ active: true, note: '', test: null, ...r });
   if (L.tripMax) add({ key: 'tripMax', name: 'Questa spesa', short: 'questa spesa', spent: cart, limit: L.tripMax });
   if (L.week) add({ key: 'week', name: 'Settimana', short: 'settimana', spent: spentIn(inWeek), limit: L.week, test: inWeek });
   if (L.month) add({ key: 'month', name: 'Mese', short: 'mese', spent: spentIn(inMonth), limit: L.month, test: inMonth });
   for (const c of state.custom) {
-    const r = { key: c.id, name: c.name, short: c.name, limit: c.cents };
-    if (c.mode === 'trip') { r.spent = cart; add(r); }
-    else if (c.mode === 'week') { r.spent = spentIn(inWeek); r.test = inWeek; add(r); }
-    else if (c.mode === 'month') { r.spent = spentIn(inMonth); r.test = inMonth; add(r); }
+    const k = c.cat || null;
+    const r = { key: c.id, name: c.name, short: c.name, limit: c.cents, cat: k, pick: k ? p => catOf(p).id === k : null };
+    if (c.mode === 'trip') { r.spent = sumIn(done, k); add(r); }
+    else if (c.mode === 'week') { r.spent = spentIn(inWeek, k); r.test = inWeek; add(r); }
+    else if (c.mode === 'month') { r.spent = spentIn(inMonth, k); r.test = inMonth; add(r); }
     else {
       const a = parseDay(c.from), z = parseDay(c.to);
       z.setDate(z.getDate() + 1);
@@ -1057,7 +1234,7 @@ function budget() {
       const inRange = t => { const d = new Date(t.date); return d >= a && d < z; };
       const phase = today < a ? 'future' : today >= z ? 'past' : 'on';
       r.test = inRange;
-      r.spent = state.trips.filter(inRange).reduce((s, t) => s + sum(t.items), 0) + (phase === 'on' ? cart : 0);
+      r.spent = state.trips.filter(inRange).reduce((s, t) => s + sumIn(t.items, k), 0) + (phase === 'on' ? sumIn(done, k) : 0);
       if (phase !== 'on') {
         r.active = false;
         r.note = phase === 'past' ? 'Periodo finito il ' + dayLabel(parseDay(c.to)) : 'Inizia il ' + dayLabel(a);
@@ -1070,8 +1247,15 @@ function budget() {
   const live = rows.filter(r => r.active);
   const auto = live.reduce((a, r) => !a || r.left < a.left ? r : a, null);
   const chosen = state.prefs.shown !== 'auto' ? live.find(r => r.key === state.prefs.shown) : null;
-  const counted = state.trips.filter(t => live.some(r => r.test && r.test(t)));
-  const missing = done.concat(...counted.map(t => t.items)).filter(p => p.cents === null).length;
+  // prodotti senza prezzo che contano in almeno un limite (un limite per reparto guarda solo il suo reparto)
+  const flagged = new Set();
+  const flag = (items, pick) => { for (const p of items) if (p.cents === null && (!pick || pick(p))) flagged.add(p); };
+  if (!live.length || L.tripMin) flag(done);
+  for (const r of live) {
+    flag(done, r.pick);
+    if (r.test) for (const tr of state.trips) if (r.test(tr)) flag(tr.items, r.pick);
+  }
+  const missing = flagged.size;
   return { rows, tight: chosen || auto, auto, manual: !!chosen, cart, min: L.tripMin, missing };
 }
 const percent = r => Math.min(100, Math.round(r * 100)) + '%';
@@ -1131,7 +1315,8 @@ function fillPanel() {
       pill.onclick = () => commit(() => { state.prefs = { ...state.prefs, shown: r.key }; });
       sel.append(pill);
     }
-    row.append(line, meter, sel);
+    if (r.cat) row.append(line, el('p', 'bscope', catById(r.cat).icon + ' Solo ' + catById(r.cat).name), meter, sel);
+    else row.append(line, meter, sel);
     return row;
   }));
   if (b.min) box.append(el('p', 'bstate', b.cart >= b.min ? '✓ Minimo di ' + fmt(b.min) + ' raggiunto' : 'Mancano ' + fmt(b.min - b.cart) + ' al minimo di ' + fmt(b.min)));
@@ -1183,6 +1368,8 @@ function renderSettings() {
   document.querySelectorAll('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', state.prefs.theme === b.dataset.themeSet));
   // l'iPhone non permette di far vibrare da una pagina
   document.querySelector('[data-pref="vibrate"]').hidden = !navigator.vibrate;
+  // lo schermo sempre acceso non esiste su tutti i browser
+  document.querySelector('[data-pref="wake"]').hidden = !('wakeLock' in navigator);
 }
 const setPref = (key, value) => commit(() => { state.prefs = { ...state.prefs, [key]: value }; });
 document.querySelectorAll('[data-pref]').forEach(b => b.addEventListener('click', () => {
@@ -1194,7 +1381,7 @@ document.querySelectorAll('[data-theme-set]').forEach(b => b.addEventListener('c
 const STAR_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l2.4 5 5.6.7-4.1 3.8 1.1 5.5L12 16.4 7 19l1.1-5.5L4 9.7 9.6 9z"/></svg>';
 const PLUS_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 const MODES = { month: 'Ogni mese', week: 'Ogni settimana', trip: 'Una sola spesa' };
-const modeText = c => c.mode === 'range' ? 'Dal ' + dayLabel(parseDay(c.from)) + ' al ' + dayLabel(parseDay(c.to)) : MODES[c.mode];
+const modeText = c => (c.mode === 'range' ? 'Dal ' + dayLabel(parseDay(c.from)) + ' al ' + dayLabel(parseDay(c.to)) : MODES[c.mode]) + (c.cat ? ' · solo ' + catById(c.cat).name : '');
 function renderCustom() {
   const rows = state.custom.map(c => {
     const b = el('button', 'row');
@@ -1219,7 +1406,7 @@ function renderCustom() {
   $('customRows').replaceChildren(...rows);
   $('customNote').textContent = state.custom.length >= MAX_CUSTOM
     ? 'Hai raggiunto il massimo di ' + MAX_CUSTOM + ' limiti tuoi.'
-    : 'Limiti tuoi: scegli il nome, la cifra e quando vale. Contano tutte le spese di quel periodo.';
+    : 'Limiti tuoi: scegli il nome, la cifra, quando vale e, se vuoi, un solo reparto.';
 }
 const WHY = { month: 'Il conto riparte ogni primo del mese.', week: 'Il conto riparte ogni lunedì.', trip: 'Vale solo per la spesa che stai facendo.', range: 'Conto le spese salvate tra le due date.' };
 function paintWhen() {
@@ -1236,6 +1423,7 @@ function openNew(c) {
   $('newTitle').textContent = c ? 'Modifica limite' : 'Nuovo limite';
   $('newNameIn').value = c ? c.name : '';
   $('newAmount').value = c ? asInput(c.cents) : '';
+  $('limCat').value = c && c.cat || '';
   $('whenSelect').value = c ? c.mode : 'month';
   $('newFrom').value = c && c.from || dayText(now);
   $('newTo').value = c && c.to || dayText(new Date(now.getFullYear(), now.getMonth() + 1, 0));
@@ -1255,6 +1443,7 @@ $('newForm').addEventListener('submit', e => {
   if (!name) { showError('newError', 'Scrivi un nome per questo limite.'); $('newNameIn').focus(); return; }
   if (!cents) { showError('newError', 'Scrivi un importo maggiore di zero, per esempio 50.'); $('newAmount').focus(); return; }
   const item = { id: editingId || uid(), name, cents, mode };
+  if ($('limCat').value) item.cat = $('limCat').value;
   if (mode === 'range') {
     if (!isDay($('newFrom').value) || !isDay($('newTo').value)) { showError('newError', 'Scegli le due date.'); return; }
     if ($('newFrom').value > $('newTo').value) { showError('newError', 'La data finale non può venire prima di quella iniziale.'); return; }
@@ -1329,6 +1518,87 @@ function fitKeyboard() {
 }
 if (vv) { vv.addEventListener('resize', fitKeyboard); vv.addEventListener('scroll', fitKeyboard); }
 
+/* ---------- comprati spesso ---------- */
+const FREQ_MIN = 2, FREQ_MAX = 6;
+// prodotti comparsi in almeno 2 spese salvate, i più frequenti per primi, senza quelli già in lista
+function frequent() {
+  const seen = new Map();
+  for (const trip of state.trips) {
+    const once = new Set();
+    for (const p of trip.items) {
+      const key = norm(p.name);
+      if (!key || once.has(key)) continue;
+      once.add(key);
+      const f = seen.get(key) || { name: p.name, count: 0, cat: p.cat, first: seen.size };
+      f.count++;
+      seen.set(key, f);
+    }
+  }
+  const inList = new Set(state.items.map(i => norm(i.name)));
+  return [...seen.entries()]
+    .filter(([key, f]) => f.count >= FREQ_MIN && !inList.has(key))
+    .sort((a, b) => b[1].count - a[1].count || a[1].first - b[1].first)
+    .slice(0, FREQ_MAX).map(([, f]) => f);
+}
+function renderFreq() {
+  const list = frequent();
+  $('freq').hidden = !list.length;
+  $('freqRow').replaceChildren(...list.map(f => {
+    const b = el('button', '', '＋ ' + f.name);
+    b.type = 'button';
+    const last = lastPrice(f.name);
+    b.setAttribute('aria-label', 'Aggiungi ' + f.name + (last !== null ? ', ultimo prezzo ' + fmt(last) : ''));
+    b.onclick = () => {
+      const item = { id: uid(), name: f.name, cents: last, done: false };
+      if (f.cat && catById(f.cat)) item.cat = f.cat;
+      commit(() => state.items.unshift(item), f.name + ' aggiunto');
+    };
+    return b;
+  }));
+}
+
+/* ---------- schermo acceso ---------- */
+// solo se l'interruttore è acceso e l'app è in primo piano; il browser lo rilascia da solo in background
+let wakeLock = null, wakeBusy = false, wakeAgain = false;
+const wantWake = () => !!state.prefs.wake && 'wakeLock' in navigator && document.visibilityState === 'visible';
+async function syncWake() {
+  if (wakeBusy) { wakeAgain = true; return; }
+  wakeBusy = true;
+  try {
+    do {
+      wakeAgain = false;
+      if (wantWake() && !wakeLock) {
+        const lock = await navigator.wakeLock.request('screen');
+        wakeLock = lock;
+        lock.addEventListener('release', () => { if (wakeLock === lock) wakeLock = null; });
+      }
+      if (!wantWake() && wakeLock) {
+        const lock = wakeLock;
+        wakeLock = null;
+        await lock.release();
+      }
+    } while (wakeAgain);
+  } catch (e) { wakeLock = null; }
+  wakeBusy = false;
+}
+
+/* ---------- bozza del campo Prodotto ---------- */
+// il testo scritto e non ancora aggiunto sopravvive se Android chiude l'app
+const NAME_DRAFT = KEY + '-bozza';
+function saveNameDraft() {
+  try {
+    const v = $('newName').value;
+    if (v.trim()) localStorage.setItem(NAME_DRAFT, v); else localStorage.removeItem(NAME_DRAFT);
+  } catch (e) {}
+}
+function loadNameDraft() {
+  try {
+    const d = localStorage.getItem(NAME_DRAFT);
+    if (d && !$('newName').value) $('newName').value = d.slice(0, 60);
+  } catch (e) {}
+}
+$('newName').addEventListener('input', saveNameDraft);
+
 /* ---------- schede ---------- */
 const TABS = { list: ['viewList', 'topList', 'tabList'], history: ['viewHistory', 'topHistory', 'tabHistory'], settings: ['viewSettings', 'topSettings', 'tabSettings'] };
 function showTab(name) {
@@ -1357,6 +1627,7 @@ $('addForm').addEventListener('submit', e => {
   showError('addError');
   commit(() => state.items.unshift({ id: uid(), name, cents, done: false }));
   $('addForm').reset();
+  saveNameDraft();
   $('newName').focus();
 });
 /* tendine nel riquadro del prezzo: il campo di testo resta il valore che conta */
@@ -1382,6 +1653,7 @@ function syncPicks() {
   showInPick(euroPick, EURO_BASE, valid ? Math.floor(c / 100) : null, n => n + ' €');
   showInPick(centPick, CENT_BASE, valid ? c % 100 : null, n => String(n).padStart(2, '0'));
   paintPicks();
+  showQtyTotal();
 }
 // ogni tendina cambia solo la sua parte del prezzo
 function pickPrice(euro, cent) {
@@ -1397,14 +1669,16 @@ $('priceInput').addEventListener('input', syncPicks);
 
 /* la tendina resta nascosta e tiene il valore; si sceglie da un pannello con tasti grandi */
 const pickDlg = $('pickDlg');
-const PICKS = { priceEuro: ['Euro', 'Scegli gli euro'], priceCent: ['Centesimi', 'Scegli i centesimi'], catSelect: ['Reparto', 'Scegli il reparto'], whenSelect: ['Quando vale', 'Quando vale questo limite'] };
-const catIcon = value => catById(value || guessCat($('nameInput').value)).icon;
+$('limCat').replaceChildren(new Option('Tutta la spesa', ''), ...CATS.map(c => new Option(c.name, c.id)));
+const PICKS = { priceEuro: ['Euro', 'Scegli gli euro'], priceCent: ['Centesimi', 'Scegli i centesimi'], catSelect: ['Reparto', 'Scegli il reparto'], limCat: ['Cosa conta', 'Che cosa conta in questo limite'], whenSelect: ['Quando vale', 'Quando vale questo limite'] };
+const catIcon = value => catById(value || autoCat($('nameInput').value)).icon;
 function paintPicks() {
   for (const id in PICKS) {
     const select = $(id);
     const option = select.options[select.selectedIndex];
     let text = option ? option.text : '—';
     if (option && id === 'catSelect') text = catIcon(option.value) + ' ' + text;
+    if (option && id === 'limCat' && option.value) text = catById(option.value).icon + ' ' + text;
     $(id + 'Btn').textContent = text;
     $(id + 'Btn').setAttribute('aria-label', PICKS[id][0] + ': ' + text);
   }
@@ -1418,10 +1692,10 @@ function openPicker(id) {
     button.type = 'button';
     button.className = 'opt';
     button.setAttribute('aria-pressed', o.selected);
-    if (id === 'catSelect') {
+    if (id === 'catSelect' || id === 'limCat') {
       const icon = document.createElement('i');
       icon.setAttribute('aria-hidden', 'true');
-      icon.textContent = catIcon(o.value);
+      icon.textContent = id === 'catSelect' ? catIcon(o.value) : o.value ? catById(o.value).icon : '🧾';
       button.append(icon, o.text);
     } else button.textContent = o.text;
     button.onclick = () => {
@@ -1440,12 +1714,12 @@ for (const id in PICKS) $(id + 'Btn').onclick = () => openPicker(id);
 [pickDlg, $('budgetDlg')].forEach(d => d.addEventListener('click', e => { if (e.target === d && e.clientY < d.getBoundingClientRect().top) d.close(); }));
 
 function fillCats(name, chosen) {
-  const auto = catById(guessCat(name));
+  const auto = catById(autoCat(name));
   $('catSelect').replaceChildren(new Option(auto.name + ' (automatico)', ''), ...CATS.map(c => new Option(c.name, c.id)));
   $('catSelect').value = chosen || '';
   paintPicks();
 }
-function openProduct({ title, name = null, cents, cat = '', last = null, saveLabel = 'Salva', deleteLabel = '', focus = 'priceName', save, remove }) {
+function openProduct({ title, name = null, cents, qty = 1, cat = '', last = null, saveLabel = 'Salva', deleteLabel = '', focus = 'priceName', save, remove }) {
   hideToast();
   dialogActions = { withName: name !== null, save, remove };
   $('priceName').textContent = title;
@@ -1456,6 +1730,7 @@ function openProduct({ title, name = null, cents, cat = '', last = null, saveLab
   offerPrice($('lastDlg'), last === cents ? null : last);
   $('lastDlg').onclick = () => { $('priceInput').value = asInput(last); syncPicks(); showError('priceError'); $('lastDlg').hidden = true; };
   $('priceInput').value = cents === null ? '' : (cents / 100).toFixed(2).replace('.', ',');
+  $('qtyInput').value = qty;
   $('saveProduct').textContent = saveLabel;
   $('deleteItem').textContent = deleteLabel;
   $('deleteItem').hidden = !deleteLabel;
@@ -1466,6 +1741,24 @@ function openProduct({ title, name = null, cents, cat = '', last = null, saveLab
   $(focus).focus();
   if (focus === 'priceInput') $('priceInput').select();
 }
+/* ---------- quantità nella finestra del prodotto ---------- */
+// da 1 a 99: con − e + oppure scrivendo il numero; vuoto o 0 vale 1
+const qtyValue = () => { const n = parseInt($('qtyInput').value, 10); return n >= 1 ? Math.min(99, n) : 1; };
+function showQtyTotal() {
+  const q = qtyValue(), c = parsePrice($('priceInput').value);
+  const on = q > 1 && typeof c === 'number';
+  $('qtyTotal').hidden = !on;
+  if (on) $('qtyTotal').textContent = q + ' × ' + fmt(c) + ' = ' + fmt(q * c);
+}
+const setQtyBox = n => { $('qtyInput').value = Math.max(1, Math.min(99, n)); showError('priceError'); showQtyTotal(); };
+$('qtyMinus').onclick = () => setQtyBox(qtyValue() - 1);
+$('qtyPlus').onclick = () => setQtyBox(qtyValue() + 1);
+$('qtyInput').addEventListener('input', () => { const d = $('qtyInput').value.replace(/\D/g, '').slice(0, 2); if (d !== $('qtyInput').value) $('qtyInput').value = d; showQtyTotal(); });
+$('qtyInput').addEventListener('focus', () => $('qtyInput').select());
+$('qtyInput').addEventListener('blur', () => { $('qtyInput').value = qtyValue(); showQtyTotal(); });
+$('qtyInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
+const setQty = (obj, q) => { if (q > 1) obj.qty = q; else delete obj.qty; };
+
 $('priceForm').addEventListener('submit', e => {
   e.preventDefault();
   const name = $('nameInput').value.trim();
@@ -1473,7 +1766,7 @@ $('priceForm').addEventListener('submit', e => {
   if (dialogActions.withName && !name) { showError('priceError', 'Scrivi il nome del prodotto.'); $('nameInput').focus(); return; }
   if (cents === undefined) { showError('priceError', PRICE_ERROR); return; }
   $('priceDlg').close();
-  dialogActions.save(name, cents, $('catSelect').value);
+  dialogActions.save(name, cents, $('catSelect').value, qtyValue());
 });
 $('nameInput').addEventListener('input', () => { showError('priceError'); fillCats($('nameInput').value, $('catSelect').value); });
 $('deleteItem').onclick = () => { $('priceDlg').close(); dialogActions.remove(); };
@@ -1484,14 +1777,14 @@ const changeItem = (id, change) => commit(() => { const item = state.items.find(
 const removeItem = id => commit(() => { state.items = state.items.filter(i => i.id !== id); }, 'Prodotto tolto dalla lista');
 // tocco sul prezzo: inserimento veloce, che segna il prodotto come preso
 function openPrice(item) {
-  openProduct({ title: item.name, cents: item.cents, last: lastPrice(item.name), saveLabel: 'Salva prezzo', deleteLabel: 'Togli dalla lista', focus: 'priceInput',
-    save: (_, cents) => { const taking = !item.done && cents !== null; changeItem(item.id, i => { i.cents = cents; if (cents !== null) i.done = true; }); if (taking) onTaken(); },
+  openProduct({ title: item.name, cents: item.cents, qty: qtyOf(item), last: lastPrice(item.name), saveLabel: 'Salva prezzo', deleteLabel: 'Togli dalla lista', focus: 'priceInput',
+    save: (_, cents, _cat, qty) => { const taking = !item.done && cents !== null; changeItem(item.id, i => { i.cents = cents; setQty(i, qty); if (cents !== null) i.done = true; }); if (taking) onTaken(); },
     remove: () => removeItem(item.id) });
 }
 // matita: corregge nome e prezzo senza toccare la spunta
 function openEdit(item) {
-  openProduct({ title: 'Modifica prodotto', name: item.name, cents: item.cents, cat: item.cat, deleteLabel: 'Togli dalla lista',
-    save: (name, cents, cat) => changeItem(item.id, i => { i.name = name; i.cents = cents; setCat(i, cat); }),
+  openProduct({ title: 'Modifica prodotto', name: item.name, cents: item.cents, qty: qtyOf(item), cat: item.cat, deleteLabel: 'Togli dalla lista',
+    save: (name, cents, cat, qty) => changeItem(item.id, i => { i.name = name; i.cents = cents; setQty(i, qty); setCat(i, cat); }),
     remove: () => removeItem(item.id) });
 }
 
@@ -1503,8 +1796,8 @@ function changeTrip(trip, change, message) {
 }
 const deleteTrip = trip => commit(() => { state.trips = state.trips.filter(t => t.id !== trip.id); }, 'Spesa eliminata');
 function editTripProduct(trip, product) {
-  openProduct({ title: 'Modifica prodotto', name: product.name, cents: product.cents, cat: product.cat, deleteLabel: 'Togli dalla spesa',
-    save: (name, cents, cat) => changeTrip(trip, () => { product.name = name; product.cents = cents; setCat(product, cat); }),
+  openProduct({ title: 'Modifica prodotto', name: product.name, cents: product.cents, qty: qtyOf(product), cat: product.cat, deleteLabel: 'Togli dalla spesa',
+    save: (name, cents, cat, qty) => changeTrip(trip, () => { product.name = name; product.cents = cents; setQty(product, qty); setCat(product, cat); }),
     remove: () => {
       if (trip.items.length === 1) {
         ask('Eliminare questa spesa?', 'È l’ultimo prodotto rimasto: se lo togli, viene eliminata tutta la spesa.', 'Elimina', true, () => deleteTrip(trip));
@@ -1515,7 +1808,7 @@ function editTripProduct(trip, product) {
 }
 function addTripProduct(trip) {
   openProduct({ title: 'Aggiungi prodotto', name: '', cents: null, focus: 'nameInput',
-    save: (name, cents, cat) => changeTrip(trip, () => { const p = { name, cents }; setCat(p, cat); trip.items.push(p); }) });
+    save: (name, cents, cat, qty) => changeTrip(trip, () => { const p = { name, cents }; setQty(p, qty); setCat(p, cat); trip.items.push(p); }) });
 }
 function editStore(trip) {
   hideToast();
@@ -1552,9 +1845,11 @@ function saveTrip(keepLeft) {
   const store = $('storeInput').value.trim();
   $('closeDlg').close();
   commit(() => {
-    const bought = state.items.filter(i => i.done).map(({ name, cents, cat }) => cat ? { name, cents, cat } : { name, cents });
+    const bought = state.items.filter(i => i.done).map(i => { const p = { name: i.name, cents: i.cents }; if (i.cat) p.cat = i.cat; if (qtyOf(i) > 1) p.qty = qtyOf(i); return p; });
     if (!bought.length) return;
-    state.trips.unshift({ id: uid(), date: new Date().toISOString(), store, items: bought });
+    const trip = { id: uid(), date: new Date().toISOString(), store, items: bought };
+    state.trips.unshift(trip);
+    if (backupDue()) bkTrip = trip.id;
     state.items = keepLeft ? state.items.filter(i => !i.done) : [];
   }, 'Spesa salvata nello storico');
 }
@@ -1574,7 +1869,7 @@ function exportBackup() {
     const failed = () => showToast('Qui non riesco a salvare il file. Apri l’app nel browser.');
     claudeDownloads.then(api => {
       if (!api) return failed();
-      return api.save({ filename, data }).then(() => showToast('Backup salvato'));
+      return api.save({ filename, data }).then(() => { showToast('Backup salvato'); markBackupDone(); });
     }).catch(e => { if (!e || e.code !== 'declined') failed(); });
     return;
   }
@@ -1586,8 +1881,91 @@ function exportBackup() {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
+  markBackupDone();
   showToast('File di backup creato: cercalo nei Download.');
 }
+/* ---------- promemoria backup e condivisione ---------- */
+// date del backup in una chiave a parte: non entrano nel backup stesso
+const BK_KEY = KEY + '-backup';
+const DAY_MS = 86400000;
+let bk = null;
+let bkTrip = null; // la spesa appena salvata dopo cui mostrare il promemoria
+function ensureBk() {
+  if (bk) return bk;
+  let raw = null;
+  try { raw = JSON.parse(localStorage.getItem(BK_KEY)); } catch (e) {}
+  const okDate = v => typeof v === 'string' && !isNaN(Date.parse(v)) ? v : null;
+  bk = { first: okDate(raw && raw.first), last: okDate(raw && raw.last), snooze: okDate(raw && raw.snooze) };
+  if (!bk.first) { bk.first = new Date().toISOString(); saveBk(); }
+  return bk;
+}
+function saveBk() { try { localStorage.setItem(BK_KEY, JSON.stringify(bk)); } catch (e) {} }
+// mai fatto: dopo la 3ª spesa salvata o 14 giorni d'uso; poi ogni 30 giorni. "Più tardi" rimanda di 7 giorni.
+function backupDue() {
+  const b = ensureBk();
+  const now = Date.now();
+  if (!state.trips.length) return false;
+  if (b.snooze && Date.parse(b.snooze) > now) return false;
+  if (b.last) return now - Date.parse(b.last) >= 30 * DAY_MS;
+  if (state.trips.length >= 3) return true;
+  return now - Math.min(Date.parse(b.first), ...state.trips.map(t => Date.parse(t.date))) >= 14 * DAY_MS;
+}
+function markBackupDone() {
+  ensureBk();
+  bk.last = new Date().toISOString();
+  bk.snooze = null;
+  saveBk();
+  bkTrip = null;
+  renderBackup();
+}
+const bkDate = iso => {
+  const d = new Date(iso), n = new Date();
+  if (d.toDateString() === n.toDateString()) return 'oggi';
+  return d.toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: d.getFullYear() === n.getFullYear() ? undefined : 'numeric' });
+};
+// condividere un file non si può su tutti i browser: si prova prima .json, poi .txt (l'importazione li legge tutti e due)
+let shareKind;
+function shareVariant() {
+  if (shareKind !== undefined) return shareKind;
+  shareKind = null;
+  try {
+    if (navigator.share && navigator.canShare) {
+      for (const kind of [['json', 'application/json'], ['txt', 'text/plain']]) {
+        if (navigator.canShare({ files: [new File(['{}'], 'spesa-backup.' + kind[0], { type: kind[1] })] })) { shareKind = kind; break; }
+      }
+    }
+  } catch (e) { shareKind = null; }
+  return shareKind;
+}
+function renderBackup() {
+  const b = ensureBk();
+  $('bkLast').textContent = 'Ultimo backup: ' + (b.last ? bkDate(b.last) : 'mai fatto') + '.';
+  $('shareBackup').hidden = !shareVariant();
+  const show = !!bkTrip && state.trips.some(t => t.id === bkTrip);
+  $('bkBox').hidden = !show;
+  if (!show) return;
+  $('bkText').textContent = b.last
+    ? 'L’ultimo backup risale a ' + Math.floor((Date.now() - Date.parse(b.last)) / DAY_MS) + ' giorni fa. Fanne uno nuovo: mandalo su WhatsApp o salvalo su Drive.'
+    : 'I tuoi dati stanno solo su questo telefono. Mandati il backup su WhatsApp o salvalo su Drive: se cambi telefono, non perdi lo storico.';
+  $('bkDo').textContent = shareVariant() ? 'Condividi backup' : 'Salva backup';
+}
+function shareBackup() {
+  const kind = shareVariant();
+  if (!kind) return exportBackup();
+  const d = new Date();
+  const name = 'spesa-backup-' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '.' + kind[0];
+  let done;
+  try {
+    const file = new File([JSON.stringify(state, null, 2)], name, { type: kind[1] });
+    if (!navigator.canShare({ files: [file] })) throw new Error('no');
+    done = navigator.share({ files: [file], title: 'Backup della spesa' });
+  } catch (e) { done = Promise.reject(e); }
+  done.then(() => { showToast('Backup condiviso'); markBackupDone(); },
+    e => { if (!e || e.name !== 'AbortError') showToast('Non riesco a condividere. Prova con «Esporta backup».'); });
+}
+$('shareBackup').onclick = shareBackup;
+$('bkDo').onclick = () => { if (shareVariant()) shareBackup(); else exportBackup(); };
+$('bkLater').onclick = () => { ensureBk(); bk.snooze = new Date(Date.now() + 7 * DAY_MS).toISOString(); saveBk(); bkTrip = null; renderBackup(); };
 function importBackup(file) {
   const invalid = () => showToast('Questo file non è un backup valido.');
   file.text().then(text => {
@@ -1604,15 +1982,183 @@ $('exportBackup').onclick = exportBackup;
 $('importBackup').onclick = () => { $('importFile').value = ''; $('importFile').click(); };
 $('importFile').onchange = e => { if (e.target.files[0]) importBackup(e.target.files[0]); };
 
+/* ---------- file da scaricare (CSV e calendario) ---------- */
+function download(filename, data, type, done) {
+  if (claudeDownloads) {
+    const failed = () => showToast('Qui non riesco a salvare il file. Apri l’app nel browser.');
+    claudeDownloads.then(api => {
+      if (!api) return failed();
+      return api.save({ filename, data }).then(() => showToast(done));
+    }).catch(e => { if (!e || e.code !== 'declined') failed(); });
+    return;
+  }
+  const url = URL.createObjectURL(new Blob([data], { type }));
+  const a = el('a');
+  a.href = url;
+  a.download = filename;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  showToast(done + ': cercalo nei Download.');
+}
+const fileDay = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const csvMoney = c => c === null ? '' : (c / 100).toFixed(2).replace('.', ',');
+// separatore ";" e virgola nei decimali: così Excel in italiano divide bene le colonne
+function csvCell(v) {
+  let s = String(v === null || v === undefined ? '' : v);
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // un nome non deve diventare una formula
+  return /[;"\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function exportCsv(trips) {
+  if (!trips.length) { showToast('Non ci sono spese da esportare.'); return; }
+  const rows = [['Data', 'Ora', 'Negozio', 'Prodotto', 'Reparto', 'Quantità', 'Prezzo di un pezzo (€)', 'Totale riga (€)', 'Totale spesa (€)']];
+  for (const t of [...trips].sort((a, b) => Date.parse(a.date) - Date.parse(b.date))) {
+    const d = new Date(t.date);
+    const day = pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear();
+    const hour = pad(d.getHours()) + ':' + pad(d.getMinutes());
+    for (const p of t.items) rows.push([day, hour, t.store || '', p.name, catOf(p).name, qtyOf(p), csvMoney(p.cents), csvMoney(lineCents(p)), csvMoney(sum(t.items))]);
+  }
+  const data = '\ufeff' + rows.map(r => r.map(csvCell).join(';')).join('\r\n') + '\r\n';
+  const name = trips.length === 1 ? 'spesa-' + fileDay(new Date(trips[0].date)) + '.csv' : 'spese-fino-al-' + fileDay(new Date()) + '.csv';
+  download(name, data, 'text/csv;charset=utf-8', 'File per Excel creato');
+}
+// calendario: ogni spesa è un evento di tutto il giorno, con i prodotti nella descrizione
+const icsText = s => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+function icsFold(line) {
+  // righe di massimo 75 byte, senza spezzare le lettere accentate o le emoji
+  const out = [];
+  let cur = '', bytes = 0;
+  for (const ch of line) {
+    const b = new TextEncoder().encode(ch).length;
+    if (bytes + b > (out.length ? 74 : 75)) { out.push(cur); cur = ''; bytes = 0; }
+    cur += ch; bytes += b;
+  }
+  out.push(cur);
+  return out.join('\r\n ');
+}
+const icsDay = d => d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
+function exportIcs(trips) {
+  if (!trips.length) { showToast('Non ci sono spese da esportare.'); return; }
+  const now = new Date();
+  const stamp = now.getUTCFullYear() + pad(now.getUTCMonth() + 1) + pad(now.getUTCDate()) + 'T' + pad(now.getUTCHours()) + pad(now.getUTCMinutes()) + pad(now.getUTCSeconds()) + 'Z';
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Spesa//IT', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+  for (const t of trips) {
+    const d = new Date(t.date);
+    const next = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+    const desc = t.items.map(p => '• ' + p.name + (qtyOf(p) > 1 ? ' ×' + qtyOf(p) : '') + ': ' + (p.cents === null ? 'senza prezzo' : fmt(lineCents(p)))).join('\n') + '\nTotale: ' + fmt(sum(t.items));
+    lines.push('BEGIN:VEVENT', 'UID:' + icsText(t.id) + '@spesa', 'DTSTAMP:' + stamp,
+      'DTSTART;VALUE=DATE:' + icsDay(d), 'DTEND;VALUE=DATE:' + icsDay(next),
+      'SUMMARY:' + icsText('Spesa ' + fmt(sum(t.items)) + (t.store ? ' - ' + t.store : '')),
+      'DESCRIPTION:' + icsText(desc), 'TRANSP:TRANSPARENT', 'END:VEVENT');
+  }
+  lines.push('END:VCALENDAR');
+  const data = lines.map(icsFold).join('\r\n') + '\r\n';
+  const name = trips.length === 1 ? 'spesa-' + fileDay(new Date(trips[0].date)) + '.ics' : 'spese-calendario-' + fileDay(new Date()) + '.ics';
+  download(name, data, 'text/calendar;charset=utf-8', 'File del calendario creato');
+}
+$('exportCsv').onclick = () => exportCsv(state.trips);
+$('exportIcs').onclick = () => exportIcs(state.trips);
+
+/* ---------- lista ricevuta da un'altra app (es. WhatsApp) ---------- */
+// righe che non sono prodotti: titoli, date, totali dei messaggi
+const SKIP_LINE = /^(lista( della spesa)?|spesa( di .*)?|da comprare|gia presi|negozio:.*|totale.*|\(esclusi .*\)|(lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica),? \d{1,2} \w+( \d{4})?|\d{1,2}[\/.]\d{1,2}([\/.]\d{2,4})?)$/;
+const NUM_WORDS = { un: 1, uno: 1, una: 1, due: 2, tre: 3, quattro: 4, cinque: 5, sei: 6, sette: 7, otto: 8, nove: 9, dieci: 10 };
+function parseShared(text) {
+  const out = [];
+  let doneBlock = false;
+  for (let line of String(text || '').split(/\r?\n/)) {
+    line = line.replace(/[*_~`]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!line) continue;
+    const low = norm(line).replace(/[:.!]+$/, '');
+    if (/^gia presi$/.test(low)) { doneBlock = true; continue; }
+    if (/^da comprare$/.test(low)) { doneBlock = false; continue; }
+    if (SKIP_LINE.test(low) || /https?:\/\//i.test(line)) continue;
+    const ticked = /^[✓✔☑✅]/.test(line);
+    line = line.replace(/^([-•·▪◦●○*+✓✔☑✅☐□▢]|\d{1,2}[.)])\s*/u, '').trim();
+    let cents = null, qty = 1;
+    const price = line.match(/[:\-–]?\s*(?:€\s*)?(\d{1,4}(?:[.,]\d{1,2})?)\s*(?:€|euro)?$/i);
+    if (price && /€|euro|[.,]\d{2}\s*(?:€|euro)?$/i.test(price[0])) { const c = parsePrice(price[1]); if (c !== undefined && c !== null) { cents = c; line = line.slice(0, price.index).trim(); } }
+    const times = line.match(/\s*[×x]\s*(\d{1,2})$/i);
+    if (times) { qty = +times[1]; line = line.slice(0, times.index).trim(); }
+    const lead = line.match(/^(\d{1,2})(?!\s*(?:kg|g|gr|hg|etti?|l|lt|cl|ml)\b)\s*(?:x\s+|pz\.?\s+|pezzi\s+)?(?=\D)/i);
+    const word = norm(line).match(/^(\S+)\s/);
+    if (lead && +lead[1] >= 1) { qty = +lead[1]; line = line.slice(lead[0].length).trim(); }
+    else if (word && NUM_WORDS[word[1]] > 1) { qty = NUM_WORDS[word[1]]; line = line.slice(word[0].length).trim(); }
+    line = line.replace(/[:;,\-–]+$/, '').trim();
+    if (!line || !/\p{L}/u.test(line)) continue;
+    if (cents !== null && qty > 1) cents = Math.round(cents / qty); // nei messaggi il prezzo è quello della riga
+    const name = (line.charAt(0).toUpperCase() + line.slice(1)).slice(0, 60);
+    out.push({ name, qty: Math.min(99, qty), cents, long: line.split(' ').length > 6 || line.length > 40, ticked: ticked || doneBlock });
+    if (out.length >= 80) break;
+  }
+  return out;
+}
+let shared = [];
+function paintShared() {
+  const n = shared.filter(s => s.on).length;
+  $('shareAdd').textContent = n ? (n === 1 ? 'Aggiungi 1 prodotto' : 'Aggiungi ' + n + ' prodotti') : 'Scegli almeno un prodotto';
+  $('shareAdd').disabled = !n;
+}
+function openShared(text) {
+  const inList = new Set(state.items.map(i => norm(i.name)));
+  const seen = new Set();
+  shared = parseShared(text).map(s => { const k = norm(s.name); const r = { ...s, dup: inList.has(k), again: seen.has(k), on: false }; seen.add(k); return r; });
+  for (const s of shared) s.on = !s.dup && !s.again && !s.long && !s.ticked;
+  if (!shared.length) { showToast('Nel testo ricevuto non trovo prodotti.'); return; }
+  $('shareSub').textContent = 'Togli la spunta a quello che non vuoi aggiungere.';
+  $('shareRows').replaceChildren(...shared.map((s, i) => {
+    const row = el('label', 'srow');
+    const box = el('input');
+    box.type = 'checkbox';
+    box.checked = s.on;
+    box.onchange = () => { s.on = box.checked; row.classList.toggle('off', !s.on); paintShared(); };
+    const name = el('span', 'sname', s.name);
+    if (s.qty > 1) name.append(el('b', 'qty', '×' + s.qty));
+    const why = s.dup ? 'già in lista' : s.again ? 'ripetuto sopra' : s.ticked ? 'segnato come già preso' : s.long ? 'testo lungo: è un prodotto?' : s.cents !== null ? fmt(s.cents) + (s.qty > 1 ? ' al pezzo' : '') : '';
+    if (why) name.append(el('small', '', why));
+    row.classList.toggle('off', !s.on);
+    row.append(box, name);
+    return row;
+  }));
+  paintShared();
+  showTab('list');
+  $('shareDlg').showModal();
+}
+$('shareAdd').onclick = () => {
+  const pick = shared.filter(s => s.on);
+  if (!pick.length) return;
+  $('shareDlg').close();
+  commit(() => {
+    const items = pick.map(s => { const it = { id: uid(), name: s.name, cents: s.cents, done: false }; if (s.qty > 1) it.qty = s.qty; return it; });
+    state.items = [...items, ...state.items];
+  }, pick.length === 1 ? '1 prodotto aggiunto' : pick.length + ' prodotti aggiunti');
+};
+// all'apertura: testo condiviso verso l'app, o scorciatoia tenendo premuta l'icona
+const noSplash = () => { const s = $('splash'); if (s) s.remove(); };
+function readLaunch() {
+  let q;
+  try { q = new URLSearchParams(location.search); } catch (e) { return; }
+  if (![...q.keys()].length) return;
+  try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} // non riaggiunge se si ricarica
+  const text = [q.get('title'), q.get('text'), q.get('url')].filter(Boolean).join('\n');
+  const go = q.get('azione');
+  if (text.trim()) { noSplash(); openShared(text); return; }
+  if (go === 'storico') showTab('history');
+  else if (go === 'aggiungi') { showTab('list'); noSplash(); setTimeout(() => $('newName').focus(), 50); }
+}
+
 /* ---------- avvio ---------- */
 window.addEventListener('storage', e => { if (e.key === KEY) { document.querySelectorAll('dialog[open]').forEach(d => d.close()); load(); hideToast(); render(); } });
 // riaprendo l'app: scadenze e data del messaggio aggiornate
 document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
 $('sendList').addEventListener('click', e => { if (state.items.length) e.currentTarget.href = waUrl(listMessage()); });
 load();
+loadNameDraft();
 render();
 $('splash').addEventListener('click', () => $('splash').remove());
 $('splash').addEventListener('animationend', e => { if (e.animationName === 'splash-out') $('splash').remove(); });
+readLaunch();
 
 // app installabile: copia sul telefono per l'uso senza internet,
 // e richiesta di non cancellare i dati quando lo spazio scarseggia
