@@ -104,7 +104,9 @@ input{width:100%;min-height:48px;padding:6px 12px;font-size:18px;background:#fff
 .tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:54px;border:0;border-top:4px solid transparent;background:#fff;color:var(--muted);font-weight:600;font-size:13px;padding:3px 2px;white-space:nowrap}
 .tabs button[aria-selected="true"]{border-top-color:var(--accent);color:var(--accent-dark);font-weight:800;background:var(--accent-soft)}
 
-dialog{width:calc(100% - 24px);max-width:420px;max-height:calc(100% - 32px);overflow:auto;margin:calc(env(safe-area-inset-top) + 16px) auto auto;border:0;border-top:8px solid var(--orange);border-radius:18px;padding:14px;color:var(--ink);background:#fff}
+:root{--vh:100vh;--vt:0px;--kb:0px}
+@supports (height:100dvh){:root{--vh:100dvh}}
+dialog{width:calc(100% - 24px);max-width:420px;max-height:calc(var(--vh) - 24px);overflow:auto;margin:auto;inset-block:var(--vt) var(--kb);border:0;border-top:8px solid var(--orange);border-radius:18px;padding:14px;color:var(--ink);background:#fff}
 dialog::backdrop{background:rgba(12,12,18,.74)}
 .big{font-size:20px;font-weight:800}
 #nameWrap{margin-bottom:8px}
@@ -244,7 +246,8 @@ main>section{animation:screen-in .24s ease-out}
 .pk::after{content:'▾';color:var(--accent-dark)}
 .pick select{position:absolute;width:1px;height:1px;min-height:0;padding:0;border:0;opacity:0;pointer-events:none}
 [data-theme="dark"] .pk{background:#141418;border-color:#5c5c68}
-#pickDlg{margin:auto auto 0;width:100%;max-width:560px;max-height:85%;border-radius:22px 22px 0 0;padding:12px 14px calc(env(safe-area-inset-bottom) + 10px)}
+dialog.sheet{margin:auto auto 0;width:100%;max-width:560px;max-height:min(85%,calc(var(--vh) - 24px));border-radius:22px 22px 0 0;padding:12px 14px calc(env(safe-area-inset-bottom) + 10px)}
+html.kb dialog.sheet{margin-bottom:10px;width:calc(100% - 20px);max-height:calc(var(--vh) - 20px);border-radius:22px;padding-bottom:12px}
 #pickTitle{margin:0 0 10px;font-size:20px}
 .opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .opts[data-kind="priceCent"],.opts[data-kind="catSelect"]{grid-template-columns:repeat(3,1fr)}
@@ -253,6 +256,53 @@ main>section{animation:screen-in .24s ease-out}
 .opts[data-kind="catSelect"] .opt i{font-style:normal;font-size:28px}
 .opts[data-kind="catSelect"] .opt:first-child{grid-column:1/-1;flex-direction:row;gap:10px;min-height:56px;font-size:16px}
 .opt[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* ---- limiti: riga per impostarli, nome toccabile ---- */
+.addlim{display:flex;align-items:center;gap:4px;width:100%;min-height:44px;margin-top:5px;border-radius:12px;background:rgba(255,255,255,.14);border:1.5px dashed rgba(255,255,255,.75);color:#fff;box-sizing:border-box}
+.addlim-main{flex:1;min-width:0;min-height:44px;padding:0 4px 0 12px;border:0;background:none;color:#fff;font-size:16px;font-weight:700;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.addlim-x{flex:none;width:44px;height:44px;border:0;background:none;color:#fff;font-size:20px;opacity:.85}
+.budget-why.has-chip{display:flex;align-items:center;overflow:visible;white-space:nowrap}
+.lchip{flex:0 1 auto;min-width:0;max-width:100%;box-sizing:border-box;min-height:28px;line-height:25px;margin-top:3px;padding:0 10px;border-radius:999px;background:#e6f2e8;border:1.5px solid #9fc7a8;color:#14532d;font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lchip-more{flex:1 1 0;min-width:0;margin:3px 0 0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[data-theme="dark"] .lchip{background:#1d3a28;border-color:#3f7a52;color:#bfe6c9}
+/* ---- pannello dei limiti ---- */
+#budgetDlg[open]{display:flex;flex-direction:column;height:427px;overflow:hidden}
+#budgetDlg .trow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#budgetDlg .trow h3{margin:0}
+.plus{flex:none;min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--accent);background:var(--card);color:var(--accent-dark);font-size:16px;font-weight:700}
+#budgetDlg .sub{margin:2px 0 4px;font-size:14px;color:var(--muted)}
+#budgetRows{flex:1;min-height:0;overflow:auto;-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent);padding-bottom:18px}
+#budgetRows .brow{margin:10px 0}
+.sel{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
+.sel .bstate{margin:0;min-width:0}
+.pill{flex:none;min-height:34px;padding:0 12px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-size:14px;font-weight:700;color:var(--ink)}
+.pill.cur{border-color:var(--accent);color:var(--accent-dark)}
+.pill.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.trio{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.tb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:62px;font-size:14px;font-weight:700;color:var(--accent-dark);background:var(--card);border:2px solid var(--accent);border-radius:14px}
+.tb.on{background:var(--accent);color:#fff}
+.tb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+/* ---- primo limite e nuovo limite ---- */
+.intro{margin:0 0 10px;font-size:15px;color:var(--muted)}
+.seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seg3 .opt{font-size:16px;padding:4px 2px}
+.why{margin:6px 0 8px;font-size:14px;font-weight:600;color:var(--accent-dark)}
+#firstDlg label,#newDlg label{margin-top:4px}
+.nl-head{display:flex;align-items:center;justify-content:space-between}
+.nl-head h3{margin:0;font-size:20px}
+.xbtn{flex:none;width:44px;height:44px;margin-right:-10px;border:0;background:none;font-size:22px;color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px}
+.dd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:4px}
+.dd>div,.two>div{min-width:0}
+.dd input{min-width:0;padding:6px 8px;font-size:16px}
+#newDlg .btn.primary,#firstDlg .btn.primary{margin-top:10px}
+#newDlg .pick{grid-template-columns:1fr;margin-top:0}
+.opts[data-kind="whenSelect"]{grid-template-columns:1fr}
+.opts[data-kind="whenSelect"] .opt{font-size:18px;text-align:left;padding:4px 14px}
+/* ---- limiti tuoi nelle impostazioni ---- */
+.row-sub{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+.row.add{color:var(--accent-dark);font-weight:700}
+.banner-btn{margin-left:8px;padding:2px 10px;border-radius:999px;border:1.5px solid currentColor;background:none;font-size:12px;font-weight:700}
 </style>
 </head>
 <body data-screen="list">
@@ -265,6 +315,7 @@ main>section{animation:screen-in .24s ease-out}
     <output class="top-total" id="cartTotal" aria-live="polite">€ 0,00</output>
     <div class="top-pending" id="cartPending" hidden></div>
     <button type="button" class="budget" id="budgetBtn" aria-haspopup="dialog" hidden><span class="budget-msg" id="budgetMsg"></span><span class="budget-why" id="budgetWhy"></span><span class="meter"><i id="budgetFill"></i></span></button>
+    <div class="addlim" id="addLim" hidden><button type="button" class="addlim-main" id="addLimBtn">＋ Imposta un limite di spesa</button><button type="button" class="addlim-x" id="addLimX" aria-label="Nascondi questo suggerimento">✕</button></div>
     <span class="meter progress" id="progress" hidden><i id="progressFill"></i></span>
   </div>
   <div class="top-inner" id="topHistory" hidden>
@@ -308,6 +359,9 @@ main>section{animation:screen-in .24s ease-out}
       <button type="button" class="row" data-limit="tripMin"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20h14M12 3v13M7 11l5 5 5-5"/></svg></span><span class="row-label">Minimo per spesa</span><span class="row-value" id="v-tripMin"></span></button>
     </div>
     <p class="hint">La settimana va da lunedì a domenica, il mese è quello del calendario. Contano le spese salvate e i prodotti spuntati.</p>
+    <h2>I miei limiti</h2>
+    <div class="card rows" id="customRows"></div>
+    <p class="hint" id="customNote"></p>
     <h2>Mentre fai la spesa</h2>
     <div class="card rows">
       <button type="button" class="row" role="switch" aria-checked="true" data-pref="doneLast"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 11h10M4 16h7M18 11v9M15 17l3 3 3-3"/></svg></span><span class="row-label">Prodotti presi in fondo</span><span class="switch" aria-hidden="true"></span></button>
@@ -366,7 +420,7 @@ main>section{animation:screen-in .24s ease-out}
   </form>
 </dialog>
 
-<dialog id="pickDlg" aria-labelledby="pickTitle">
+<dialog id="pickDlg" class="sheet" aria-labelledby="pickTitle">
   <h3 id="pickTitle"></h3>
   <div class="opts" id="pickList"></div>
   <button class="btn wide" type="button" data-close>Annulla</button>
@@ -394,11 +448,53 @@ main>section{animation:screen-in .24s ease-out}
   <button class="btn wide" type="button" data-close>Annulla</button>
 </dialog>
 
-<dialog id="budgetDlg" aria-labelledby="budgetTitle">
-  <h3 id="budgetTitle" tabindex="-1" autofocus>I tuoi limiti</h3>
+<dialog id="budgetDlg" class="sheet" aria-labelledby="budgetTitle">
+  <div class="trow"><h3 id="budgetTitle" tabindex="-1" autofocus>I tuoi limiti</h3><button type="button" class="plus" id="budgetNew">＋ Nuovo</button></div>
+  <p class="sub">Scegli quale limite mostrare in alto</p>
   <div id="budgetRows"></div>
-  <button class="btn wide" type="button" id="budgetEdit">Cambia limiti</button>
-  <button class="btn wide" type="button" data-close>Chiudi</button>
+  <div class="trio">
+    <button type="button" class="tb" id="budgetAuto" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4l1.8 5.2L17 11l-5.2 1.8L10 18l-1.8-5.2L3 11l5.2-1.8z"/><path d="M18 3v4M16 5h4M19 15v4M17 17h4"/></svg><span>Auto</span></button>
+    <button type="button" class="tb" id="budgetEdit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg><span>Modifica</span></button>
+    <button type="button" class="tb" data-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Chiudi</span></button>
+  </div>
+</dialog>
+
+<dialog id="firstDlg" class="sheet" aria-labelledby="firstTitle">
+  <form id="firstForm" autocomplete="off" novalidate>
+    <h3 id="firstTitle" tabindex="-1">Quanto vuoi spendere?</h3>
+    <p class="intro">Scegli per quanto tempo vale il limite e quanto puoi spendere. Potrai cambiarlo quando vuoi.</p>
+    <div class="seg3" role="group" aria-label="Per quanto tempo vale">
+      <button type="button" class="opt" data-first="month">Mese</button>
+      <button type="button" class="opt" data-first="week">Settimana</button>
+      <button type="button" class="opt" data-first="tripMax">Per spesa</button>
+    </div>
+    <p class="why" id="firstWhy"></p>
+    <label for="firstInput">Importo massimo in €</label>
+    <input id="firstInput" type="text" inputmode="decimal" maxlength="10" enterkeyhint="done" placeholder="es. 300">
+    <p class="error" id="firstError" role="alert" hidden></p>
+    <button class="btn primary wide" type="submit">Salva</button>
+    <button class="btn wide" type="button" data-close>Annulla</button>
+  </form>
+</dialog>
+
+<dialog id="newDlg" class="sheet" aria-labelledby="newTitle">
+  <form id="newForm" autocomplete="off" novalidate>
+    <div class="nl-head"><h3 id="newTitle" tabindex="-1">Nuovo limite</h3><button type="button" class="xbtn" data-close aria-label="Chiudi senza salvare">✕</button></div>
+    <div class="two">
+      <div><label for="newNameIn">Nome</label><input id="newNameIn" type="text" maxlength="20" enterkeyhint="next" placeholder="es. Natale"></div>
+      <div><label for="newAmount">Importo €</label><input id="newAmount" type="text" inputmode="decimal" maxlength="10" enterkeyhint="done" placeholder="0,00"></div>
+    </div>
+    <label for="whenSelectBtn">Quando vale</label>
+    <div class="pick"><button type="button" class="pk" id="whenSelectBtn" aria-haspopup="dialog"></button><select id="whenSelect" aria-label="Quando vale" aria-hidden="true" tabindex="-1"><option value="month">Ogni mese</option><option value="week">Ogni settimana</option><option value="trip">Una sola spesa</option><option value="range">Tra due date</option></select></div>
+    <p class="why" id="newWhy"></p>
+    <div class="dd" id="newDates" hidden>
+      <div><label for="newFrom">Dal</label><input id="newFrom" type="date"></div>
+      <div><label for="newTo">Al</label><input id="newTo" type="date"></div>
+    </div>
+    <p class="error" id="newError" role="alert" hidden></p>
+    <button class="btn primary wide" type="submit">Salva</button>
+    <button class="btn textlink" type="button" id="newRemove" hidden>Togli questo limite</button>
+  </form>
 </dialog>
 
 <dialog id="limitDlg" aria-labelledby="limitTitle">
@@ -432,7 +528,9 @@ const PEN_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" str
 const LOCK_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const $ = id => document.getElementById(id);
 const noLimits = () => ({ week: null, month: null, tripMax: null, tripMin: null });
-const defaultPrefs = () => ({ theme: 'auto', icons: true, doneLast: true, vibrate: true, confetti: true });
+const defaultPrefs = () => ({ theme: 'auto', icons: true, doneLast: true, vibrate: true, confetti: true, shown: 'auto', hideHint: false });
+const MAX_CUSTOM = 8;
+const RESERVED = ['auto', 'week', 'month', 'tripMax'];
 // reparti (per il grafico) e icona del singolo prodotto, indovinati dal nome
 const CATS = [
   ['frutta', '🍎', 'Frutta e verdura', '#3a9d46'],
@@ -524,7 +622,7 @@ const iconOf = p => { const g = guess(p.name); return p.cat && p.cat !== g.cat ?
 // chi scrive il nome iniziando con un'emoji ha già scelto la sua
 const ownIcon = name => /^\p{Extended_Pictographic}/u.test(name.trim());
 const catOf = p => catById(p.cat || guessCat(p.name));
-let state = { v: 1, items: [], trips: [], limits: noLimits(), prefs: defaultPrefs() };
+let state = { v: 1, items: [], trips: [], limits: noLimits(), custom: [], prefs: defaultPrefs() };
 let dialogActions = null;
 let storeTrip = null;
 let toastTimer = 0;
@@ -561,7 +659,34 @@ function cleanLimits(l) {
 function cleanPrefs(p) {
   const out = defaultPrefs();
   if (p && ['auto', 'light', 'dark'].includes(p.theme)) out.theme = p.theme;
-  for (const k of ['icons', 'doneLast', 'vibrate', 'confetti']) if (p && typeof p[k] === 'boolean') out[k] = p[k];
+  for (const k of ['icons', 'doneLast', 'vibrate', 'confetti', 'hideHint']) if (p && typeof p[k] === 'boolean') out[k] = p[k];
+  if (p && typeof p.shown === 'string' && /^[\w-]{1,24}$/.test(p.shown)) out.shown = p.shown;
+  return out;
+}
+// "2026-12-31" come giorno vero del calendario
+const parseDay = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const dayText = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const isDay = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && dayText(parseDay(s)) === s;
+// limiti scelti dall'utente: al massimo 8, ognuno con nome, importo e quando vale
+function cleanCustom(list) {
+  const out = [];
+  if (!Array.isArray(list)) return out;
+  for (const c of list) {
+    if (out.length >= MAX_CUSTOM) break;
+    if (!c || typeof c.name !== 'string') continue;
+    const name = c.name.trim().slice(0, 20);
+    const cents = cleanCents(c.cents);
+    if (!name || !cents || !['month', 'week', 'trip', 'range'].includes(c.mode)) continue;
+    let id = String(c.id || '').replace(/[^\w-]/g, '').slice(0, 24);
+    if (!id || RESERVED.includes(id) || out.some(o => o.id === id)) id = uid();
+    const item = { id, name, cents, mode: c.mode };
+    if (c.mode === 'range') {
+      if (!isDay(c.from) || !isDay(c.to) || c.from > c.to) continue;
+      item.from = c.from;
+      item.to = c.to;
+    }
+    out.push(item);
+  }
   return out;
 }
 function sanitize(d) {
@@ -570,6 +695,7 @@ function sanitize(d) {
     return {
       v: 1,
       limits: cleanLimits(d.limits),
+      custom: cleanCustom(d.custom),
       prefs: cleanPrefs(d.prefs),
       items: d.items.map(i => ({ id: String(i.id || uid()), ...cleanProduct(i), done: !!i.done })),
       trips: d.trips.map(t => {
@@ -799,7 +925,7 @@ function renderHistory() {
     return card;
   }));
 }
-function render() { applyTheme(); renderList(); renderHistory(); renderSpend(); renderSettings(); renderBudget(); renderProgress(); renderLastAdd(); }
+function render() { applyTheme(); renderList(); renderHistory(); renderSpend(); renderSettings(); renderBudget(); renderProgress(); renderLastAdd(); if ($('budgetDlg').open) fillPanel(); }
 
 function label(className, p) {
   const span = el('span', className);
@@ -901,7 +1027,8 @@ function weekStart(d) {
   s.setDate(s.getDate() - (s.getDay() + 6) % 7); // lunedì
   return s;
 }
-// conti di settimana e mese sulla data di ogni spesa salvata, più i prodotti spuntati ora
+// conti di settimana, mese e periodi scelti, sulla data di ogni spesa salvata, più i prodotti spuntati ora
+const dayLabel = d => d.toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
 function budget() {
   const now = new Date();
   const from = weekStart(now);
@@ -914,45 +1041,77 @@ function budget() {
   const cart = sum(done);
   const spentIn = test => cart + state.trips.filter(test).reduce((a, t) => a + sum(t.items), 0);
   const rows = [];
-  if (L.tripMax) rows.push({ name: 'Questa spesa', short: 'questa spesa', spent: cart, limit: L.tripMax });
-  if (L.week) rows.push({ name: 'Settimana', short: 'settimana', spent: spentIn(inWeek), limit: L.week });
-  if (L.month) rows.push({ name: 'Mese', short: 'mese', spent: spentIn(inMonth), limit: L.month });
-  rows.forEach(r => { r.left = r.limit - r.spent; r.level = r.left < 0 ? 'over' : r.spent >= r.limit * 0.8 ? 'near' : 'ok'; });
-  // comanda il limite più stretto
-  const tight = rows.reduce((a, r) => !a || r.left < a.left ? r : a, null);
-  const counted = state.trips.filter(t => (L.week && inWeek(t)) || (L.month && inMonth(t)));
+  const add = r => rows.push({ active: true, note: '', test: null, ...r });
+  if (L.tripMax) add({ key: 'tripMax', name: 'Questa spesa', short: 'questa spesa', spent: cart, limit: L.tripMax });
+  if (L.week) add({ key: 'week', name: 'Settimana', short: 'settimana', spent: spentIn(inWeek), limit: L.week, test: inWeek });
+  if (L.month) add({ key: 'month', name: 'Mese', short: 'mese', spent: spentIn(inMonth), limit: L.month, test: inMonth });
+  for (const c of state.custom) {
+    const r = { key: c.id, name: c.name, short: c.name, limit: c.cents };
+    if (c.mode === 'trip') { r.spent = cart; add(r); }
+    else if (c.mode === 'week') { r.spent = spentIn(inWeek); r.test = inWeek; add(r); }
+    else if (c.mode === 'month') { r.spent = spentIn(inMonth); r.test = inMonth; add(r); }
+    else {
+      const a = parseDay(c.from), z = parseDay(c.to);
+      z.setDate(z.getDate() + 1);
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const inRange = t => { const d = new Date(t.date); return d >= a && d < z; };
+      const phase = today < a ? 'future' : today >= z ? 'past' : 'on';
+      r.test = inRange;
+      r.spent = state.trips.filter(inRange).reduce((s, t) => s + sum(t.items), 0) + (phase === 'on' ? cart : 0);
+      if (phase !== 'on') {
+        r.active = false;
+        r.note = phase === 'past' ? 'Periodo finito il ' + dayLabel(parseDay(c.to)) : 'Inizia il ' + dayLabel(a);
+      }
+      add(r);
+    }
+  }
+  rows.forEach(r => { r.left = r.limit - r.spent; r.level = !r.active ? 'ok' : r.left < 0 ? 'over' : r.spent >= r.limit * 0.8 ? 'near' : 'ok'; });
+  // in automatico comanda il limite più stretto; si può scegliere a mano un altro
+  const live = rows.filter(r => r.active);
+  const auto = live.reduce((a, r) => !a || r.left < a.left ? r : a, null);
+  const chosen = state.prefs.shown !== 'auto' ? live.find(r => r.key === state.prefs.shown) : null;
+  const counted = state.trips.filter(t => live.some(r => r.test && r.test(t)));
   const missing = done.concat(...counted.map(t => t.items)).filter(p => p.cents === null).length;
-  return { rows, tight, cart, min: L.tripMin, missing };
+  return { rows, tight: chosen || auto, auto, manual: !!chosen, cart, min: L.tripMin, missing };
 }
 const percent = r => Math.min(100, Math.round(r * 100)) + '%';
 const missingText = n => n === 1 ? '1 prodotto senza prezzo' : n + ' prodotti senza prezzo';
 function renderBudget() {
   const b = budget();
   const btn = $('budgetBtn');
-  btn.hidden = !b.tight && !b.min;
+  btn.hidden = !b.rows.length && !b.min;
+  // senza nessun limite, una riga per impostarlo senza passare dalle impostazioni
+  $('addLim').hidden = !btn.hidden || state.prefs.hideHint;
   if (btn.hidden) return;
-  let msg, why, ratio, level = 'ok';
+  let msg, chip = '', why = '', ratio = 0, level = 'ok';
   if (b.tight) {
     level = b.tight.level;
     ratio = b.tight.spent / b.tight.limit;
     msg = b.tight.left < 0 ? 'Superato di ' + fmt(-b.tight.left) : 'Puoi ancora spendere ' + fmt(b.tight.left);
-    why = 'Limite: ' + b.tight.short;
-  } else {
+    chip = 'Limite: ' + b.tight.short;
+  } else if (b.min) {
     const gap = b.min - b.cart;
     ratio = b.cart / b.min;
     msg = gap > 0 ? 'Mancano ' + fmt(gap) + ' al minimo' : 'Minimo raggiunto';
     why = 'Minimo per spesa: ' + fmt(b.min);
+  } else {
+    msg = 'Nessun limite attivo ora';
+    chip = 'I tuoi limiti';
   }
-  if (b.missing) why += ' · ' + missingText(b.missing);
+  const more = b.missing ? missingText(b.missing) : '';
+  const w = $('budgetWhy');
+  w.className = 'budget-why' + (chip ? ' has-chip' : '');
+  if (chip) w.replaceChildren(el('span', 'lchip', chip + ' ▾'), ...(more ? [el('span', 'lchip-more', '· ' + more)] : []));
+  else w.textContent = why + (more ? (why ? ' · ' : '') + more : '');
   btn.className = 'budget ' + level;
   $('budgetMsg').textContent = msg + ' ›';
-  $('budgetWhy').textContent = why;
   $('budgetFill').style.width = percent(ratio);
 }
-function openBudget() {
-  hideToast();
+// pannello con tutti i limiti: da qui si sceglie quale mostrare in alto
+function fillPanel() {
   const b = budget();
   const box = $('budgetRows');
+  const keep = box.scrollTop;
   box.replaceChildren(...b.rows.map(r => {
     const row = el('div', 'brow ' + r.level);
     const line = el('div', 'bline');
@@ -961,14 +1120,64 @@ function openBudget() {
     const fill = el('i');
     fill.style.width = percent(r.spent / r.limit);
     meter.append(fill);
-    row.append(line, meter, el('p', 'bstate', r.left < 0 ? 'Superato di ' + fmt(-r.left) : 'Restano ' + fmt(r.left)));
+    const sel = el('div', 'sel');
+    sel.append(el('p', 'bstate', !r.active ? r.note : r.left < 0 ? 'Superato di ' + fmt(-r.left) : 'Restano ' + fmt(r.left)));
+    if (r.active) {
+      const shown = b.tight === r;
+      const pill = el('button', 'pill' + (shown ? (b.manual ? ' on' : ' cur') : ''), shown ? 'In alto ✓' : 'Mostra in alto');
+      pill.type = 'button';
+      pill.setAttribute('aria-pressed', shown);
+      pill.setAttribute('aria-label', (shown ? 'Mostrato in alto: ' : 'Mostra in alto: ') + r.name);
+      pill.onclick = () => commit(() => { state.prefs = { ...state.prefs, shown: r.key }; });
+      sel.append(pill);
+    }
+    row.append(line, meter, sel);
     return row;
   }));
   if (b.min) box.append(el('p', 'bstate', b.cart >= b.min ? '✓ Minimo di ' + fmt(b.min) + ' raggiunto' : 'Mancano ' + fmt(b.min - b.cart) + ' al minimo di ' + fmt(b.min)));
   if (b.missing) box.append(el('p', 'warn', missingText(b.missing) + ': il conto è parziale.'));
+  $('budgetAuto').classList.toggle('on', !b.manual);
+  $('budgetAuto').setAttribute('aria-pressed', !b.manual);
+  $('budgetNew').hidden = state.custom.length >= MAX_CUSTOM;
+  box.scrollTop = keep;
+}
+function openBudget() {
+  hideToast();
+  $('budgetRows').scrollTop = 0;
+  fillPanel();
   $('budgetDlg').showModal();
 }
+$('budgetAuto').onclick = () => commit(() => { state.prefs = { ...state.prefs, shown: 'auto' }; });
+$('budgetNew').onclick = () => { $('budgetDlg').close(); openNew(null); };
+// primo limite: scelta guidata, senza passare dalle impostazioni
+const FIRST = { month: 'Ti mostro quanto ti resta del mese.', week: 'Ti mostro quanto ti resta fino a domenica.', tripMax: 'Ti mostro quanto puoi ancora spendere in questa spesa.' };
+let firstKey = 'month';
+function pickFirst(key) {
+  firstKey = key;
+  document.querySelectorAll('[data-first]').forEach(b => b.setAttribute('aria-pressed', b.dataset.first === key));
+  $('firstWhy').textContent = FIRST[key];
+}
+document.querySelectorAll('[data-first]').forEach(b => b.addEventListener('click', () => pickFirst(b.dataset.first)));
+function openFirst() {
+  hideToast();
+  $('firstInput').value = '';
+  showError('firstError');
+  pickFirst('month');
+  $('firstDlg').showModal();
+  $('firstInput').focus();
+}
+$('addLimBtn').onclick = openFirst;
+$('addLimX').onclick = () => commit(() => { state.prefs = { ...state.prefs, hideHint: true }; }, 'Nascosto. I limiti restano nelle Impostazioni');
+$('firstInput').addEventListener('input', () => showError('firstError'));
+$('firstForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const c = parsePrice($('firstInput').value);
+  if (!c) { showError('firstError', 'Scrivi un importo maggiore di zero, per esempio 300.'); return; }
+  $('firstDlg').close();
+  commit(() => { state.limits = { ...state.limits, [firstKey]: c }; }, 'Limite salvato');
+});
 function renderSettings() {
+  renderCustom();
   for (const k in LIMITS) $('v-' + k).textContent = state.limits[k] ? fmt(state.limits[k]) : 'Non impostato';
   document.querySelectorAll('[data-pref]').forEach(b => b.setAttribute('aria-checked', state.prefs[b.dataset.pref]));
   document.querySelectorAll('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', state.prefs.theme === b.dataset.themeSet));
@@ -982,6 +1191,89 @@ document.querySelectorAll('[data-pref]').forEach(b => b.addEventListener('click'
   if (key === 'vibrate' && state.prefs.vibrate && navigator.vibrate) navigator.vibrate(35);
 }));
 document.querySelectorAll('[data-theme-set]').forEach(b => b.addEventListener('click', () => setPref('theme', b.dataset.themeSet)));
+const STAR_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l2.4 5 5.6.7-4.1 3.8 1.1 5.5L12 16.4 7 19l1.1-5.5L4 9.7 9.6 9z"/></svg>';
+const PLUS_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+const MODES = { month: 'Ogni mese', week: 'Ogni settimana', trip: 'Una sola spesa' };
+const modeText = c => c.mode === 'range' ? 'Dal ' + dayLabel(parseDay(c.from)) + ' al ' + dayLabel(parseDay(c.to)) : MODES[c.mode];
+function renderCustom() {
+  const rows = state.custom.map(c => {
+    const b = el('button', 'row');
+    b.type = 'button';
+    const ico = el('span', 'ico');
+    ico.innerHTML = STAR_SVG;
+    const label = el('span', 'row-label', c.name);
+    label.append(el('small', 'row-sub', modeText(c)));
+    b.append(ico, label, el('span', 'row-value', fmt(c.cents)));
+    b.onclick = () => openNew(c);
+    return b;
+  });
+  if (state.custom.length < MAX_CUSTOM) {
+    const b = el('button', 'row add');
+    b.type = 'button';
+    const ico = el('span', 'ico');
+    ico.innerHTML = PLUS_SVG;
+    b.append(ico, el('span', 'row-label', 'Aggiungi limite'));
+    b.onclick = () => openNew(null);
+    rows.push(b);
+  }
+  $('customRows').replaceChildren(...rows);
+  $('customNote').textContent = state.custom.length >= MAX_CUSTOM
+    ? 'Hai raggiunto il massimo di ' + MAX_CUSTOM + ' limiti tuoi.'
+    : 'Limiti tuoi: scegli il nome, la cifra e quando vale. Contano tutte le spese di quel periodo.';
+}
+const WHY = { month: 'Il conto riparte ogni primo del mese.', week: 'Il conto riparte ogni lunedì.', trip: 'Vale solo per la spesa che stai facendo.', range: 'Conto le spese salvate tra le due date.' };
+function paintWhen() {
+  const m = $('whenSelect').value;
+  $('newWhy').textContent = WHY[m];
+  $('newDates').hidden = m !== 'range';
+}
+$('whenSelect').addEventListener('change', paintWhen);
+let editingId = null;
+function openNew(c) {
+  hideToast();
+  editingId = c ? c.id : null;
+  const now = new Date();
+  $('newTitle').textContent = c ? 'Modifica limite' : 'Nuovo limite';
+  $('newNameIn').value = c ? c.name : '';
+  $('newAmount').value = c ? asInput(c.cents) : '';
+  $('whenSelect').value = c ? c.mode : 'month';
+  $('newFrom').value = c && c.from || dayText(now);
+  $('newTo').value = c && c.to || dayText(new Date(now.getFullYear(), now.getMonth() + 1, 0));
+  $('newRemove').hidden = !c;
+  showError('newError');
+  paintWhen();
+  paintPicks();
+  $('newDlg').showModal();
+  if (!c) $('newNameIn').focus();
+}
+['newNameIn', 'newAmount', 'newFrom', 'newTo'].forEach(id => $(id).addEventListener('input', () => showError('newError')));
+$('newForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('newNameIn').value.trim().slice(0, 20);
+  const cents = parsePrice($('newAmount').value);
+  const mode = $('whenSelect').value;
+  if (!name) { showError('newError', 'Scrivi un nome per questo limite.'); $('newNameIn').focus(); return; }
+  if (!cents) { showError('newError', 'Scrivi un importo maggiore di zero, per esempio 50.'); $('newAmount').focus(); return; }
+  const item = { id: editingId || uid(), name, cents, mode };
+  if (mode === 'range') {
+    if (!isDay($('newFrom').value) || !isDay($('newTo').value)) { showError('newError', 'Scegli le due date.'); return; }
+    if ($('newFrom').value > $('newTo').value) { showError('newError', 'La data finale non può venire prima di quella iniziale.'); return; }
+    item.from = $('newFrom').value;
+    item.to = $('newTo').value;
+  }
+  if (!editingId && state.custom.length >= MAX_CUSTOM) { showError('newError', 'Puoi avere al massimo ' + MAX_CUSTOM + ' limiti tuoi.'); return; }
+  $('newDlg').close();
+  commit(() => { state.custom = editingId ? state.custom.map(c => c.id === editingId ? item : c) : [...state.custom, item]; },
+    editingId ? 'Limite cambiato' : 'Limite aggiunto');
+});
+$('newRemove').onclick = () => {
+  const id = editingId;
+  $('newDlg').close();
+  commit(() => {
+    state.custom = state.custom.filter(c => c.id !== id);
+    if (state.prefs.shown === id) state.prefs = { ...state.prefs, shown: 'auto' };
+  }, 'Limite tolto');
+};
 let limitKey = null;
 function openLimit(key) {
   hideToast();
@@ -1017,6 +1309,26 @@ $('limitRemove').onclick = () => {
 function paintBar() {
   document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.body).getPropertyValue('--head').trim();
 }
+/* ---------- finestre e tastiera ---------- */
+// La tastiera copre la parte bassa dello schermo senza cambiare la pagina: si misura lo spazio rimasto
+// e le finestre si dispongono lì sopra (variabili --vt, --vh, --kb usate dal CSS).
+const vv = window.visualViewport;
+function fitKeyboard() {
+  const root = document.documentElement;
+  let kb = 0, top = 0, h = window.innerHeight;
+  if (vv && vv.scale <= 1.05) {
+    kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+    top = Math.max(0, Math.round(vv.offsetTop));
+    h = Math.round(vv.height);
+  }
+  const open = kb > 80;
+  root.classList.toggle('kb', open);
+  root.style.setProperty('--kb', open ? kb + 'px' : '0px');
+  root.style.setProperty('--vt', open ? top + 'px' : '0px');
+  root.style.setProperty('--vh', open ? h + 'px' : '');
+}
+if (vv) { vv.addEventListener('resize', fitKeyboard); vv.addEventListener('scroll', fitKeyboard); }
+
 /* ---------- schede ---------- */
 const TABS = { list: ['viewList', 'topList', 'tabList'], history: ['viewHistory', 'topHistory', 'tabHistory'], settings: ['viewSettings', 'topSettings', 'tabSettings'] };
 function showTab(name) {
@@ -1085,7 +1397,7 @@ $('priceInput').addEventListener('input', syncPicks);
 
 /* la tendina resta nascosta e tiene il valore; si sceglie da un pannello con tasti grandi */
 const pickDlg = $('pickDlg');
-const PICKS = { priceEuro: ['Euro', 'Scegli gli euro'], priceCent: ['Centesimi', 'Scegli i centesimi'], catSelect: ['Reparto', 'Scegli il reparto'] };
+const PICKS = { priceEuro: ['Euro', 'Scegli gli euro'], priceCent: ['Centesimi', 'Scegli i centesimi'], catSelect: ['Reparto', 'Scegli il reparto'], whenSelect: ['Quando vale', 'Quando vale questo limite'] };
 const catIcon = value => catById(value || guessCat($('nameInput').value)).icon;
 function paintPicks() {
   for (const id in PICKS) {
@@ -1125,7 +1437,7 @@ function openPicker(id) {
 }
 for (const id in PICKS) $(id + 'Btn').onclick = () => openPicker(id);
 // un tocco fuori dal pannello lo chiude
-pickDlg.addEventListener('click', e => { if (e.target === pickDlg && e.clientY < pickDlg.getBoundingClientRect().top) pickDlg.close(); });
+[pickDlg, $('budgetDlg')].forEach(d => d.addEventListener('click', e => { if (e.target === d && e.clientY < d.getBoundingClientRect().top) d.close(); }));
 
 function fillCats(name, chosen) {
   const auto = catById(guessCat(name));
@@ -1279,13 +1591,13 @@ function exportBackup() {
 function importBackup(file) {
   const invalid = () => showToast('Questo file non è un backup valido.');
   file.text().then(text => {
-    let data = null, hasLimits = false, hasPrefs = false;
-    try { const raw = JSON.parse(text); data = sanitize(raw); hasLimits = !!(raw && raw.limits); hasPrefs = !!(raw && raw.prefs); } catch (e) {}
+    let data = null, hasLimits = false, hasPrefs = false, hasCustom = false;
+    try { const raw = JSON.parse(text); data = sanitize(raw); hasLimits = !!(raw && raw.limits); hasPrefs = !!(raw && raw.prefs); hasCustom = !!(raw && Array.isArray(raw.custom)); } catch (e) {}
     if (!data) return invalid();
     ask('Sostituire i dati attuali?',
       'Prodotti in lista: ' + data.items.length + '. Spese nello storico: ' + data.trips.length + '. I dati di ora vengono sostituiti.',
       'Sostituisci', true,
-      () => commit(() => { if (!hasLimits) data.limits = state.limits; if (!hasPrefs) data.prefs = state.prefs; state = data; }, 'Backup importato'));
+      () => commit(() => { if (!hasLimits) data.limits = state.limits; if (!hasPrefs) data.prefs = state.prefs; if (!hasCustom) data.custom = state.custom; state = data; }, 'Backup importato'));
   }, invalid);
 }
 $('exportBackup').onclick = exportBackup;
